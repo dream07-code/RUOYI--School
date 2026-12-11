@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kechuang.dao.AssessmentProblemMapper">
+
+    <!-- 题库分页：过滤全部下推 SQL（学生可见性、关键词、二元组模糊回退、挂题 id 过滤），
+         保证搜索与筛选作用于全库，翻页不丢结果。 -->
+    <select id="selectProblemPage" resultType="com.ruoyi.kechuang.entity.AssessmentProblem">
+        SELECT *
+        FROM assessment_problem
+        WHERE 1 = 1
+        <if test="ids != null and ids.size() > 0">
+            AND id IN
+            <foreach collection="ids" item="pid" open="(" separator="," close=")">#{pid}</foreach>
+        </if>
+        <choose>
+            <when test="studentMode">
+                AND status = 'PUBLISHED'
+                <choose>
+                    <when test="mine">AND owner_member_id = #{memberId}</when>
+                    <otherwise>AND (owner_member_id IS NULL OR owner_member_id = #{memberId})</otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                <if test="status != null">AND status = #{status}</if>
+            </otherwise>
+        </choose>
+        <if test="difficulty != null">AND difficulty = #{difficulty}</if>
+        <if test="terms != null and terms.size() > 0">
+            AND (
+            <foreach collection="terms" item="term" separator=" OR ">
+                (title LIKE CONCAT('%', #{term}, '%')
+                OR summary LIKE CONCAT('%', #{term}, '%')
+                OR tags LIKE CONCAT('%', #{term}, '%')
+                OR description LIKE CONCAT('%', #{term}, '%'))
+            </foreach>
+            )
+        </if>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 发布考核时要连带发布的挂题 DRAFT 编程题 id（按条目 position 排序）。 -->
+    <select id="selectDraftProblemIdsByAssessment" resultType="java.lang.Long">
+        SELECT p.id
+        FROM assessment_problem p
+                 JOIN assessment_item i ON i.problem_id = p.id
+        WHERE i.assessment_id = #{assessmentId}
+          AND p.status = 'DRAFT'
+        ORDER BY i.position
+    </select>
+
+    <!-- 发布考核联动：挂着的 DRAFT 编程题置为 PUBLISHED（乐观锁 version +1）。 -->
+    <update id="publishDraftProblemsByAssessment">
+        UPDATE assessment_problem p
+                 JOIN assessment_item i ON i.problem_id = p.id
+        SET p.status = 'PUBLISHED',
+            p.version = p.version + 1,
+            p.updated_at = #{now}
+        WHERE i.assessment_id = #{assessmentId}
+          AND p.status = 'DRAFT'
+    </update>
+
+    <!-- 批改报告推荐：同考核内同难度的下一道公开题（按条目顺序优先）。 -->
+    <select id="selectNextProblemInAssessment" resultType="com.ruoyi.kechuang.dao.AssessmentProblemMapper$NextProblemRow">
+        SELECT p.id         AS id,
+               p.title      AS title,
+               p.difficulty AS difficulty
+        FROM assessment_problem p
+                 JOIN assessment_item i ON i.problem_id = p.id
+        WHERE i.assessment_id = #{assessmentId}
+          AND i.item_type = 'PROGRAM'
+          AND p.status = 'PUBLISHED'
+          AND p.difficulty = #{difficulty}
+          AND p.id &lt;&gt; #{excludeProblemId}
+        ORDER BY i.position
+        LIMIT 1
+    </select>
+
+    <!-- 批改报告推荐：全题库同难度的下一道公开题（按 id 升序）。 -->
+    <select id="selectNextProblemByDifficulty" resultType="com.ruoyi.kechuang.dao.AssessmentProblemMapper$NextProblemRow">
+        SELECT id         AS id,
+               title      AS title,
+               difficulty AS difficulty
+        FROM assessment_problem
+        WHERE status = 'PUBLISHED'
+          AND difficulty = #{difficulty}
+          AND id &lt;&gt; #{excludeProblemId}
+        ORDER BY id
+        LIMIT 1
+    </select>
+</mapper>

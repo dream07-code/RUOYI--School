@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kechuang.dao.ReportMapper">
+
+    <!-- 报告列表：按角色范围过滤（管理员全部已提交/负责人所辖/本人/学生本人），
+         口径与旧实现逐字一致。同一周期内按最近更新排。 -->
+    <select id="selectReportPage" resultType="com.ruoyi.kechuang.dao.ReportMapper$ReportListRow">
+        SELECT r.id              AS id,
+               r.member_id       AS memberId,
+               m.name            AS memberName,
+               m.student_no      AS memberStudentNo,
+               r.direction_id    AS directionId,
+               r.report_type     AS reportType,
+               r.status          AS status,
+               r.current_version AS currentVersion,
+               r.score_status    AS scoreStatus,
+               r.final_score     AS finalScore,
+               r.score_reason    AS scoreReason,
+               r.awarded_points  AS awardedPoints,
+               r.first_submitted_at AS firstSubmittedAt,
+               r.updated_at      AS updatedAt,
+               r.editable_until  AS editableUntil,
+               r.rubric_version  AS rubricVersion,
+               r.report_date     AS reportDate,
+               r.week_start      AS weekStart,
+               r.week_end        AS weekEnd
+        FROM report r
+                 JOIN member m ON m.id = r.member_id
+        WHERE r.report_type = #{reportType}
+        <choose>
+            <when test="admin">
+                AND r.status = 'SUBMITTED'
+                <if test="status != null and status == 'DRAFT'">AND 1 = 0</if>
+            </when>
+            <when test="leader">
+                <choose>
+                    <when test="scopes != null and scopes.size() > 0">
+                        AND (r.member_id = #{scopeMemberId}
+                            OR (r.status = 'SUBMITTED' AND r.direction_id IN
+                            <foreach collection="scopes" item="d" open="(" separator="," close=")">#{d}</foreach>))
+                    </when>
+                    <otherwise>AND r.member_id = #{scopeMemberId}</otherwise>
+                </choose>
+            </when>
+            <otherwise>AND r.member_id = #{scopeMemberId}</otherwise>
+        </choose>
+        <if test="memberId != null">AND r.member_id = #{memberId}</if>
+        <if test="directionId != null">AND r.direction_id = #{directionId}</if>
+        <if test="fromDate != null">AND COALESCE(r.report_date, r.week_start) &gt;= #{fromDate}</if>
+        <if test="toDate != null">AND COALESCE(r.report_date, r.week_start) &lt;= #{toDate}</if>
+        <if test="status != null">AND r.status = #{status}</if>
+        <if test="scoreStatus != null">AND r.score_status = #{scoreStatus}</if>
+        ORDER BY COALESCE(r.report_date, r.week_start) DESC, r.updated_at DESC, r.id DESC
+    </select>
+
+    <select id="selectVersionId" resultType="java.lang.Long">
+        SELECT id FROM report_version WHERE report_id = #{reportId} AND version = #{version}
+    </select>
+
+    <select id="sumDeltaByReport" resultType="int">
+        SELECT COALESCE(SUM(delta), 0) FROM point_ledger WHERE report_id = #{reportId}
+    </select>
+
+    <!-- 积分合计批量：一页报告一次 IN 查出（消除列表逐行 SUM 的 N+1）。 -->
+    <select id="selectDeltaSums" resultType="com.ruoyi.kechuang.dao.ReportMapper$DeltaSumRow">
+        SELECT report_id AS reportId,
+               COALESCE(SUM(delta), 0) AS total
+        FROM point_ledger
+        WHERE report_id IN
+        <foreach collection="reportIds" item="rid" open="(" separator="," close=")">#{rid}</foreach>
+        GROUP BY report_id
+    </select>
+
+    <!-- 版本内容批量：MySQL 行构造元组 IN，一页报告当前版本的内容一次取出。 -->
+    <select id="selectContents" resultType="com.ruoyi.kechuang.dao.ReportMapper$ContentRow">
+        SELECT report_id AS reportId,
+               version   AS version,
+               content_json AS contentJson
+        FROM report_version
+        WHERE (report_id, version) IN
+        <foreach collection="rows" item="row" open="(" separator="," close=")">
+            (#{row.id}, #{row.currentVersion})
+        </foreach>
+    </select>
+
+    <!-- 评分输入：报告类型 + 当前版本内容 JSON（ScoringWorker 调模型前组装）。 -->
+    <select id="selectScoringInput" resultType="com.ruoyi.kechuang.dao.ReportMapper$ScoringInputRow">
+        SELECT r.report_type    AS reportType,
+               v.content_json   AS contentJson
+        FROM report r
+                 JOIN report_version v ON v.id = #{versionId}
+        WHERE r.id = #{reportId}
+    </select>
+</mapper>

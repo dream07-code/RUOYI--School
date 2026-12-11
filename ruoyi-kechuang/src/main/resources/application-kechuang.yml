@@ -1,0 +1,49 @@
+# 科创中枢模块默认配置（由 KechuangPropertySourceConfiguration 自动加载，无需修改 ruoyi-admin/application.yml）
+app:
+  auth:
+    initial-password: ${MEMBER_INITIAL_PASSWORD:Kechuang@123}
+  report:
+    points-policy-status: ${REPORT_POINTS_POLICY_STATUS:PENDING_CONFIRMATION}
+    points-mode: ${REPORT_POINTS_MODE:FINAL_SCORE}
+    max-final-score: ${REPORT_MAX_FINAL_SCORE:3}
+    daily-base-points: ${REPORT_DAILY_BASE_POINTS:1}
+    weekly-base-points: ${REPORT_WEEKLY_BASE_POINTS:1}
+  oj:
+    # mock=模拟判题；judge0=远程判题机；local=本机真实编译执行（仅开发环境）
+    provider: ${OJ_PROVIDER:mock}
+    base-url: ${OJ_BASE_URL:}
+    api-token: ${OJ_API_TOKEN:}
+    connect-timeout-ms: ${OJ_CONNECT_TIMEOUT_MS:3000}
+    request-timeout-ms: ${OJ_REQUEST_TIMEOUT_MS:30000}
+    cpu-time-limit-seconds: ${OJ_CPU_TIME_LIMIT_SECONDS:2}
+    memory-limit-kb: ${OJ_MEMORY_LIMIT_KB:128000}
+    runtime-memory-limit-kb: ${OJ_RUNTIME_MEMORY_LIMIT_KB:1500000}
+    max-response-bytes: ${OJ_MAX_RESPONSE_BYTES:1048576}
+    use-rlimit-fallback: ${OJ_RLIMIT_FALLBACK:false}
+  storage:
+    local:
+      root: ${REPORT_IMAGE_DIR:}
+      public-prefix: ${REPORT_IMAGE_PREFIX:/kechuang/uploads}
+    cos:
+      secret-id: ${COS_SECRET_ID:}
+      secret-key: ${COS_SECRET_KEY:}
+      bucket: ${COS_BUCKET:}
+      region: ${COS_REGION:ap-beijing}
+      domain: ${COS_DOMAIN:}
+      key-prefix: ${COS_KEY_PREFIX:reports}
+      connect-timeout-ms: ${COS_CONNECT_TIMEOUT_MS:5000}
+      request-timeout-ms: ${COS_REQUEST_TIMEOUT_MS:30000}
+  ai:
+    enabled: ${AI_SCORING_ENABLED:false}
+    provider: ${AI_PROVIDER:disabled}
+    base-url: ${AI_BASE_URL:}
+    api-key: ${AI_API_KEY:}
+    auth-header: ${AI_AUTH_HEADER:Authorization}
+    auth-scheme: ${AI_AUTH_SCHEME:Bearer}
+    model: ${AI_MODEL:}
+    connect-timeout-ms: ${AI_CONNECT_TIMEOUT_MS:3000}
+    request-timeout-ms: ${AI_REQUEST_TIMEOUT_MS:30000}
+    max-retries: ${AI_MAX_RETRIES:2}
+    max-concurrency: ${AI_MAX_CONCURRENCY:2}
+    poll-interval-ms: ${AI_POLL_INTERVAL_MS:1000}
+    worker-scheduling-enabled: ${AI_WORKER_SCHEDULING_ENABLED:true}
