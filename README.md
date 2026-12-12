@@ -209,3 +209,62 @@ git status
 cd ruoyi-ui && npm run build:prod
 ```
 启动后使用学校若依账号登录，在左侧菜单点击 **科创中枢** 验证页面加载与 `/kechuang/me` 接口响应正常即可。
+
+---
+
+## 六、WFIT-credit（学分申报）接入现状 —— **阶段一，尚未达到模块标准**
+
+> 仓库：https://github.com/Epiphany0130/WFIT-credit
+> 本节如实记录与《四、其他同学如何新增自己的 ruoyi-xxx 模块》标准的差异，供老师合并前评估。
+
+### 6.1 当前形态
+
+| 项 | 现状 |
+| --- | --- |
+| 代码位置 | `wfit-credit/`（整仓并入，保留其 `backend/`、`frontend/`、`docs/` 结构） |
+| 后端 | 独立 Spring Boot 进程，端口 **8081**，父 POM 为 **`com.ruoyi:ruoyi:3.8.9`** / Spring Boot 3.5.3 |
+| 前端 | 独立 Vite 工程，端口 **5174**，**Ant Design Vue 4 + TypeScript** |
+| 数据库 | 独立库 `wfit_stusys`，由它自带的 Flyway（V1~V8）管理 |
+| 统一平台入口 | 菜单 `3100`（目录）+ `3101`（子菜单），`component = credit/WfitCreditFrame`，iframe 内嵌 5174 |
+| 建表/菜单脚本 | `sql/credit/01_schema.sql`、`sql/credit/02_ruoyi_menu.sql`（ID 取 **3100~3199** 段） |
+
+### 6.2 与标准不一致之处（未完成项）
+
+| README 要求 | 现状 | 计划 |
+| --- | --- | --- |
+| 第 1 步：新建 Maven 模块 `ruoyi-xxx`，继承父 POM `3.9.3`，登记根 `pom.xml` + `ruoyi-admin` 依赖 | 未做，仍是独立工程（父 POM 3.8.9） | 阶段二 |
+| 第 1 步：MyBatis-Plus Mapper 放 `com.ruoyi.xxx.dao` + 独立 `SqlSessionFactory` | credit 有 11 个 `BaseMapper`，当前走它自己的 3.8.9 配置 | 阶段二（需解决与若依 `@MapperScan("com.ruoyi.**.mapper")` 的冲突） |
+| 第 1 步：模块配置放 `application-xxx.yml` + `@PropertySource` | credit 用自己的 `application.yml` / `-prod.yml` | 阶段二 |
+| 第 2 步：前端**纯 Vue 3 JS**，页面放 `ruoyi-ui/src/views/xxx/` | 独立 AntD + TS 工程（23 个 `.ts`、17 个页面用 AntD） | 阶段二（需重写 22 个页面） |
+| 第 2 步：接口前缀 `/xxx/*` | ✅ 本来就是 `/credit/*` | 已符合 |
+| 第 3 步：菜单 ID 取 3100~3199 | ✅ 已从误用的 3030/3031 迁移到 3100/3101 | 已修正 |
+
+### 6.3 阶段二（合并为 `ruoyi-credit` 模块）的已知阻塞
+
+1. **框架版本**：3.8.9 → 3.9.3、Spring Boot 3.5.3 → 4.1.2；credit 依赖若依 3.8.9 才有的
+   `UserProfileExtProvider`、`PasswordChangePolicy`、`SecurityUtils.getUserIdOrNull()`，本仓库 3.9.3 **不存在**这三个 API。
+2. **Spring Security 冲突**：credit 自带 `SecurityConfig`（在其 `ruoyi-framework` 内），与统一平台的若依 3.9.3 安全链只能保留一套。
+3. **依赖兼容**：easyexcel、腾讯云 COS/OCR SDK、pdfbox、Spring AI 在 Spring Boot 4.1.2 下未验证。
+4. **账号体系**：credit 登录校验走它自己库里的 `sys_user`（V8 建表），与统一平台 `sys_user` 是两套；合并需做账号映射/迁移。
+5. **前端重写**：22 个页面从 AntD + TS 改写为 Element Plus + JS，并接入若依动态路由。
+
+### 6.4 阶段一如何使用
+
+```bash
+# 1) 建库（独立库，Flyway 会自动执行 V1~V8）
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS wfit_stusys DEFAULT CHARSET utf8mb4"
+
+# 2) 启动 credit 后端（8081）
+cd wfit-credit/backend && ./mvnw -DskipTests package
+SPRING_PROFILES_ACTIVE=prod DB_USERNAME=root DB_PASSWORD=*** \
+  INIT_ADMIN_PASSWORD=*** java -jar ruoyi-admin/target/ruoyi-admin-3.8.9.jar --server.port=8081
+
+# 3) 启动 credit 前端（5174，代理指向 8081）
+cd wfit-credit/frontend && npm install && npx vite --port 5174
+
+# 4) 统一平台侧菜单（在 ry-vue 库执行，ID 取 3100~3199）
+mysql -uroot -p ry-vue < sql/credit/02_ruoyi_menu.sql
+```
+
+默认账号：`admin` / 由 `INIT_ADMIN_PASSWORD` 决定（首次登录强制改密）。两套系统目前是**各自登录**，
+统一平台菜单点击后是在内容区 iframe 内嵌，仍需要在子项目里登录一次。

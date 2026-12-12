@@ -69,32 +69,5 @@ FROM sys_user u
          JOIN app_user a ON a.account = u.user_name
 WHERE a.role = 'DIRECTION_LEADER';
 
--- 4. 学分申报入口（WFIT-credit 子项目） -----------------------------------------
--- 结构必须与若依其它顶级模块一致：【目录(M) + 子菜单(C)】。
--- 若直接把顶级菜单配成 C，后端不会套 Layout，页面会脱离外壳（没有左侧菜单/顶栏），
--- 所以这里用 3030 目录 + 3031 子菜单：
---   3030 学分申报(M) parent=0，component 留空（后端自动填 Layout）
---   3031 学分申报(C) parent=3030，component = 本项目自己的 iframe 容器
--- 单子菜单目录在若依侧栏会折叠成一项，视觉上仍是"一个独立模块"。
-INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query,
-                      is_frame, is_cache, menu_type, visible, status, perms, icon,
-                      create_by, create_time, remark)
-VALUES (3030, '学分申报', 0, 6, '/wfit-credit', NULL, NULL,
-        0, 0, 'M', '0', '0', '', 'education', 'kechuang', NOW(),
-        'WFIT-credit 学分申报（顶级模块目录）')
-ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), parent_id = 0, order_num = 6,
-                        path = VALUES(path), component = NULL, menu_type = 'M',
-                        is_frame = 0, icon = VALUES(icon), status = '0';
-
-INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query,
-                      is_frame, is_cache, menu_type, visible, status, perms, icon,
-                      create_by, create_time, remark)
-VALUES (3031, '学分申报', 3030, 1, 'index', 'kechuang/wfit/WfitCreditFrame', NULL,
-        0, 0, 'C', '0', '0', '', 'education', 'kechuang', NOW(),
-        '学分申报工作台（iframe 内嵌 WFIT-credit）')
-ON DUPLICATE KEY UPDATE menu_name = VALUES(menu_name), parent_id = 3030,
-                        path = VALUES(path), component = VALUES(component),
-                        menu_type = 'C', is_frame = 0, status = '0';
-
--- 学生 / 负责人 / 管理员都能看到入口（学分系统有自己的一套账号）
-INSERT IGNORE INTO sys_role_menu (role_id, menu_id) VALUES (100, 3030), (100, 3031), (101, 3030), (101, 3031);
+-- 注：学分申报（WFIT-credit）的菜单不在本文件，见 sql/credit/02_ruoyi_menu.sql
+-- （菜单 ID 按 README 分配表使用 3100~3199 段，不占用科创的 3000~3099）。
