@@ -19,6 +19,7 @@ import {
   validateProblemTestCaseForm
 } from "./problemPayload";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { ArrowDown, ArrowUp, Delete, Plus } from "@element-plus/icons-vue";
 const route = useRoute();
 const router = useRouter();
 const problemId = computed(

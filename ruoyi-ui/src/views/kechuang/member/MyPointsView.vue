@@ -1,8 +1,11 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { requireRoles } from "@/utils/kechuang/roleGuard";
 import { ElMessage } from "element-plus";
 import { getMyPoints, listPointEntries } from "@/api/kechuang/modules/points";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { formatDateTime } from "@/utils/kechuang/datetime";
 const summary = ref(null);
 const entries = ref(null);
 const loading = ref(false);
@@ -46,7 +49,12 @@ const SOURCE_LABELS = {
   MANUAL_ADJUSTMENT: "\u4EBA\u5DE5\u8C03\u6574",
   REVERSAL: "\u51B2\u6B63"
 };
-onMounted(() => {
+const router = useRouter();
+onMounted(async () => {
+  // 管理员没有 memberId，后端 /points/me 会 403，这里直接引导到全量积分流水
+  if (!(await requireRoles(["STUDENT", "DIRECTION_LEADER"], router, "「我的积分」仅学生 / 负责人可用，管理员请使用「积分流水」"))) {
+    return;
+  }
   month.value = currentMonth();
   void load();
 });

@@ -54,6 +54,7 @@
 
 <script setup>
 import { getNotice } from '@/api/system/notice'
+import { Bell, Clock, Document, Message, User } from "@element-plus/icons-vue";
 
 const visible = ref(false)
 const loading = ref(false)

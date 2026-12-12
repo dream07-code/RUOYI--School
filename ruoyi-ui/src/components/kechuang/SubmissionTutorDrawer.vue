@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { askSubmissionTutor } from "@/api/kechuang/modules/oj";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { ChatDotRound, Promotion } from "@element-plus/icons-vue";
 const props = defineProps(["modelValue", "submissionId", "problemTitle", "recommendation"]);
 const emit = defineEmits(["update:modelValue", "open-problem"]);
 const visible = computed({

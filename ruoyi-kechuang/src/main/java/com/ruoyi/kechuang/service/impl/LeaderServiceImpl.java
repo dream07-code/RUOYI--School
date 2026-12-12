@@ -16,6 +16,7 @@ import com.ruoyi.kechuang.dao.AppUserMapper;
 import com.ruoyi.kechuang.dao.LeaderDirectionScopeMapper;
 import com.ruoyi.kechuang.dao.MemberMapper;
 import com.ruoyi.kechuang.dao.MemberMapper.MemberRow;
+import com.ruoyi.kechuang.security.KechuangRoleBinding;
 import com.ruoyi.kechuang.security.SessionPrincipal;
 import com.ruoyi.kechuang.service.LeaderService;
 import com.ruoyi.kechuang.service.support.MemberScopePolicy;
@@ -40,6 +41,7 @@ public class LeaderServiceImpl implements LeaderService {
     private final AppUserMapper appUsers;
     private final LeaderDirectionScopeMapper scopes;
     private final MemberAccess access;
+    private final KechuangRoleBinding roleBinding;
     private final Clock clock;
 
     public LeaderServiceImpl(
@@ -47,11 +49,13 @@ public class LeaderServiceImpl implements LeaderService {
             AppUserMapper appUsers,
             LeaderDirectionScopeMapper scopes,
             MemberAccess access,
+            KechuangRoleBinding roleBinding,
             Clock clock) {
         this.members = members;
         this.appUsers = appUsers;
         this.scopes = scopes;
         this.access = access;
+        this.roleBinding = roleBinding;
         this.clock = clock;
     }
 
@@ -93,6 +97,8 @@ public class LeaderServiceImpl implements LeaderService {
                 .setSql("auth_revision = auth_revision + 1"));
         grant(user, directions, actor);
         bumpMemberVersion(id);
+        // 若依侧同步切到「科创方向负责人」角色，侧边栏才会出现批阅/成员等菜单
+        roleBinding.syncForAccount(before.studentNo(), "DIRECTION_LEADER");
         // 角色变了：旧 token 立即失效，必须重新登录拿新角色。
         access.revokeAllSessions(user, "LEADER_APPOINTED");
         access.auditWithDetail(
@@ -164,6 +170,8 @@ public class LeaderServiceImpl implements LeaderService {
                 .set(AppUser::getRole, "STUDENT")
                 .setSql("auth_revision = auth_revision + 1"));
         bumpMemberVersion(id);
+        // 撤销后回到「科创学生」角色
+        roleBinding.syncForAccount(row.studentNo(), "STUDENT");
         access.revokeAllSessions(user, "LEADER_REVOKED");
         access.auditWithDetail(
                 actor, "LEADER_REVOKED", id, request.reason(), "Revoked direction leader",

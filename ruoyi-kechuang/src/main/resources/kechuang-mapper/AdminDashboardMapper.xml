@@ -3,11 +3,12 @@
 <mapper namespace="com.ruoyi.kechuang.dao.AdminDashboardMapper">
 
     <!-- 人员构成：一个学生一个账号（app_user join member），负责人单列。 -->
+    <!-- 空库（member 无任何行）时聚合返回 NULL，映射到 OverviewCountRow 的 long 字段会抛 NPE，故统一 COALESCE 为 0。 -->
     <select id="selectOverviewCounts" resultType="com.ruoyi.kechuang.dao.AdminDashboardMapper$OverviewCountRow">
-        SELECT SUM(CASE WHEN u.role = 'STUDENT' THEN 1 ELSE 0 END)                 AS totalStudents,
-               SUM(CASE WHEN u.role = 'STUDENT' AND m.membership_status = 'ACTIVE' THEN 1 ELSE 0 END) AS activeStudents,
-               SUM(CASE WHEN u.role = 'DIRECTION_LEADER' THEN 1 ELSE 0 END)        AS directionLeaders,
-               SUM(CASE WHEN u.role = 'STUDENT' AND m.membership_status = 'REMOVED' THEN 1 ELSE 0 END) AS removedStudents
+        SELECT COALESCE(SUM(CASE WHEN u.role = 'STUDENT' THEN 1 ELSE 0 END), 0)                 AS totalStudents,
+               COALESCE(SUM(CASE WHEN u.role = 'STUDENT' AND m.membership_status = 'ACTIVE' THEN 1 ELSE 0 END), 0) AS activeStudents,
+               COALESCE(SUM(CASE WHEN u.role = 'DIRECTION_LEADER' THEN 1 ELSE 0 END), 0)        AS directionLeaders,
+               COALESCE(SUM(CASE WHEN u.role = 'STUDENT' AND m.membership_status = 'REMOVED' THEN 1 ELSE 0 END), 0) AS removedStudents
         FROM member m
                  JOIN app_user u ON u.member_id = m.id
     </select>

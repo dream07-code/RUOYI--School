@@ -3,6 +3,8 @@ import { onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { listAudits } from "@/api/kechuang/modules/audits";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { useRouter } from "vue-router";
+import { requireRoles } from "@/utils/kechuang/roleGuard";
 const data = ref(null);
 const loading = ref(false);
 const page = ref(1);
@@ -31,7 +33,11 @@ function onPageChange(next) {
   page.value = next;
   void load();
 }
-onMounted(load);
+const router = useRouter();
+onMounted(async () => {
+  if (!(await requireRoles(["COLLEGE_ADMIN"], router, "该功能仅学院管理员可用"))) return;
+  void load();
+});
 </script>
 
 <template>

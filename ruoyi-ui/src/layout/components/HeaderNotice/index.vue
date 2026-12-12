@@ -40,6 +40,7 @@
 <script setup>
 import NoticeDetailView from './DetailView'
 import { listNoticeTop, markNoticeRead, markNoticeReadAll } from '@/api/system/notice'
+import { Loading, Postcard } from "@element-plus/icons-vue";
 
 const noticePopover = ref(null)
 const noticeList = ref([])

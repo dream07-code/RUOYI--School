@@ -5,6 +5,7 @@ import { ElMessage } from "element-plus";
 import { listDailyReports } from "@/api/kechuang/modules/reports";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
+import { reportStatusMeta, scoreStatusMeta } from "@/components/kechuang/statusMeta";
 const router = useRouter();
 const auth = useAuthStore();
 const data = ref(null);
@@ -43,7 +44,7 @@ onMounted(load);
     <template #header>
       <div class="page__header">
         <span>我的日报</span>
-        <el-button type="primary" data-test="create-daily" @click="goCreate">写日报</el-button>
+        <el-button v-if="auth.canAuthorReports" type="primary" data-test="create-daily" @click="goCreate">写日报</el-button>
       </div>
     </template>
 

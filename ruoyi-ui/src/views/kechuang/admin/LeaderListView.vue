@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
+import { useRouter } from "vue-router";
+import { requireRoles } from "@/utils/kechuang/roleGuard";
 import { appointLeader, listLeaders, revokeLeader, updateLeader } from "@/api/kechuang/modules/leaders";
 import { listMembers } from "@/api/kechuang/modules/members";
 import { describeError, toApiError } from "@/api/kechuang/errors";
@@ -159,7 +161,9 @@ async function handleRevoke(row) {
     ElMessage.error(describeError(toApiError(error)));
   }
 }
+const router = useRouter();
 onMounted(async () => {
+  if (!(await requireRoles(["COLLEGE_ADMIN"], router, "该功能仅学院管理员可用"))) return;
   await directions.ensureLoaded();
   await load();
 });

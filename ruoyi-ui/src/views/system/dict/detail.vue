@@ -74,6 +74,7 @@
 
 <script setup>
 import { listData } from '@/api/system/dict/data'
+import { Document, List, Loading } from "@element-plus/icons-vue";
 
 const props = defineProps({
   visible: { type: Boolean, default: false },

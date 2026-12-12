@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 必须显式声明。不声明时浏览器会去取 /favicon.ico，取不到就沿用「同源」上一次留下的
+         图标 —— localhost:5173 这类端口被本地多个项目共用，表现就是「明明不是那个项目，
+         标签页却显示别的项目的 logo」。生产环境则是干净的空图标。 -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>创新创业工程学分申报审核系统</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

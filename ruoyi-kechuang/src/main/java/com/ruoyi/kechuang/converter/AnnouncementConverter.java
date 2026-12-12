@@ -21,6 +21,7 @@ public final class AnnouncementConverter {
                 directed ? "DIRECTION" : "COLLEGE",
                 directed ? String.valueOf(view.directionId()) : null,
                 view.directionName(),
+                view.createdBy() == null ? null : String.valueOf(view.createdBy()),
                 TimeFormat.toOffset(view.createdAt()));
     }
 

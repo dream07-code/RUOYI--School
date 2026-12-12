@@ -10,6 +10,7 @@ import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { formatDateTime } from "@/utils/kechuang/datetime";
 const auth = useAuthStore();
 const directions = useDirectionsStore();
 const items = ref([]);
@@ -27,6 +28,15 @@ const directionOptions = computed(
 );
 function scopeLabel(row) {
   return row.scope === "COLLEGE" ? "\u5B66\u9662\u7EA7" : row.directionName ?? "\u65B9\u5411\u7EA7";
+}
+// 撤回权限与后端 requireWithdrawRole 对齐：
+// 管理员可撤任意公告；负责人只能撤「所辖方向 + 本人发布」的公告。
+function canWithdraw(row) {
+  if (isAdmin.value) return true;
+  if (!auth.isLeader) return false;
+  const self = row.createdBy != null && String(row.createdBy) === String(auth.user?.userId);
+  const inScope = row.scope === "DIRECTION" && auth.managedDirectionIds.includes(String(row.directionId));
+  return self && inScope;
 }
 async function load() {
   loading.value = true;
@@ -159,6 +169,7 @@ onMounted(async () => {
       <el-table-column label="操作" width="110">
         <template #default="{ row }">
           <el-button
+            v-if="canWithdraw(row)"
             link
             type="danger"
             :data-test="`withdraw-${row.id}`"

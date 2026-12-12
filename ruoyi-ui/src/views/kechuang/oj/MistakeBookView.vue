@@ -4,7 +4,9 @@ import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { getMistakeCause, listMistakeBook } from "@/api/kechuang/modules/oj";
 import { describeError, toApiError } from "@/api/kechuang/errors";
-import { VERDICT_META } from "@/components/kechuang/ojMeta";
+import { VERDICT_META, difficultyMetaLabel } from "@/components/kechuang/ojMeta";
+import { RefreshRight } from "@element-plus/icons-vue";
+import { requireRoles } from "@/utils/kechuang/roleGuard";
 const router = useRouter();
 const loading = ref(false);
 const items = ref([]);
@@ -67,7 +69,10 @@ function redo(item) {
     query: { retry: "1" }
   });
 }
-onMounted(load);
+onMounted(async () => {
+  if (!(await requireRoles(["STUDENT"], router, "错题本仅学生账号可用"))) return;
+  void load();
+});
 </script>
 
 <template>

@@ -11,6 +11,9 @@ import {
 } from "@/api/kechuang/modules/oj";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
+import { languageLabel, memberNameLabel, reviewStatusMeta, scoreLabel, submissionStatusMeta, verdictMeta } from "@/components/kechuang/ojMeta";
+import { formatDateTime } from "@/utils/kechuang/datetime";
+import { DataAnalysis, EditPen, MagicStick } from "@element-plus/icons-vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();

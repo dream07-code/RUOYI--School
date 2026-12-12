@@ -5,6 +5,8 @@ import { ElMessage } from "element-plus";
 import { listDailyReports, listWeeklyReports } from "@/api/kechuang/modules/reports";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
+import { reportStatusMeta, scoreStatusMeta } from "@/components/kechuang/statusMeta";
+import { formatDateTime } from "@/utils/kechuang/datetime";
 const props = defineProps(["reportType"]);
 const router = useRouter();
 const directions = useDirectionsStore();

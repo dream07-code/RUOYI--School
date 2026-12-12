@@ -5,6 +5,9 @@ import { collectPointEntries } from "@/api/kechuang/modules/points";
 import { listMembers } from "@/api/kechuang/modules/members";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
+import { formatDateTime } from "@/utils/kechuang/datetime";
+import { useRouter } from "vue-router";
+import { requireRoles } from "@/utils/kechuang/roleGuard";
 const auth = useAuthStore();
 const data = ref(null);
 const members = ref([]);
@@ -73,7 +76,9 @@ function onMonthChange() {
   page.value = 1;
   void loadLedger();
 }
+const router = useRouter();
 onMounted(async () => {
+  if (!(await requireRoles(["COLLEGE_ADMIN", "DIRECTION_LEADER"], router, "该功能仅管理员 / 负责人可用"))) return;
   await loadMembers();
   await loadLedger();
 });

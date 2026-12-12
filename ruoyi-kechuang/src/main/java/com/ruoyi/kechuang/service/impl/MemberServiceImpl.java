@@ -40,6 +40,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.kechuang.security.IdempotencyService;
 import com.ruoyi.kechuang.security.IdempotentResponse;
+import com.ruoyi.kechuang.security.KechuangRoleBinding;
 import com.ruoyi.kechuang.security.SessionPrincipal;
 import com.ruoyi.kechuang.service.MemberService;
 import com.ruoyi.kechuang.service.PointLedgerService;
@@ -70,6 +71,7 @@ public class MemberServiceImpl implements MemberService {
     private final AppUserMapper appUsers;
     private final MemberAccess access;
     private final ISysUserService sysUserService;
+    private final KechuangRoleBinding roleBinding;
     private final IdempotencyService idempotency;
     private final PointLedgerService points;
     private final AuditLogMapper auditLogs;
@@ -90,6 +92,7 @@ public class MemberServiceImpl implements MemberService {
             AppUserMapper appUsers,
             MemberAccess access,
             ISysUserService sysUserService,
+            KechuangRoleBinding roleBinding,
             IdempotencyService idempotency,
             PointLedgerService points,
             AuditLogMapper auditLogs,
@@ -108,6 +111,7 @@ public class MemberServiceImpl implements MemberService {
         this.appUsers = appUsers;
         this.access = access;
         this.sysUserService = sysUserService;
+        this.roleBinding = roleBinding;
         this.idempotency = idempotency;
         this.points = points;
         this.auditLogs = auditLogs;
@@ -481,6 +485,8 @@ public class MemberServiceImpl implements MemberService {
         sysUser.setStatus("0");
         sysUser.setCreateBy("kechuang");
         sysUserService.insertUser(sysUser);
+        // 绑定若依「科创学生」角色：否则登录后 getRouters 为空、侧边栏看不到科创菜单
+        roleBinding.bindStudent(account);
     }
 
     /** 重置成员密码时，如若依侧存在同登录名账号则同步更新其密码。 */

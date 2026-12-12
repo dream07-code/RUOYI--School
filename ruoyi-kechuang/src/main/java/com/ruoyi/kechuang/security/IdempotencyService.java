@@ -69,7 +69,7 @@ public class IdempotencyService {
             String key,
             Object request,
             Supplier<IdempotentResponse<T>> operation) {
-        if (key == null || !UUID.fromString(key).toString().equalsIgnoreCase(key)) {
+        if (!isCanonicalUuid(key)) {
             throw new ApiException(400, ErrorCode.INVALID_REQUEST);
         }
         String digest = RequestDigest.digest(json.writeValueAsString(request));
@@ -141,7 +141,7 @@ public class IdempotencyService {
             String key,
             String requestJson,
             Supplier<StoredResponse> operation) {
-        if (key == null || !UUID.fromString(key).toString().equalsIgnoreCase(key)) {
+        if (!isCanonicalUuid(key)) {
             throw new ApiException(400, ErrorCode.INVALID_REQUEST);
         }
         String digest = RequestDigest.digest(requestJson);
@@ -275,8 +275,22 @@ public class IdempotencyService {
                 : String.valueOf(body);
     }
 
-    private static Instant expiresAt(Map<String, Object> row) {
-        Object expiry = row.get("expires_at");
+    /**
+     * 幂等键必须是标准 UUID 文本。{@code UUID.fromString} 对非法输入会抛
+     * {@link IllegalArgumentException}，若不拦截会冒泡成 500；这里统一换算成 400。
+     */
+    private static boolean isCanonicalUuid(String key) {
+        if (key == null) {
+            return false;
+        }
+        try {
+            return UUID.fromString(key).toString().equalsIgnoreCase(key);
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
+    private static Instant expiresAt(Map<String, Object> row) {        Object expiry = row.get("expires_at");
         if (expiry instanceof Timestamp timestamp) {
             return timestamp.toInstant();
         }

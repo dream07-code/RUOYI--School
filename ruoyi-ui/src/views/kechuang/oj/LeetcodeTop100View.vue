@@ -5,6 +5,8 @@ import { ElMessage } from "element-plus";
 import {
   TOP100_PROBLEMS
 } from "@/utils/kechuang/data/leetcodeTop100";
+import { difficultyMetaLabel } from "@/components/kechuang/ojMeta";
+import { ArrowLeft, MagicStick, Promotion } from "@element-plus/icons-vue";
 const router = useRouter();
 const keyword = ref("");
 const difficulty = ref("");

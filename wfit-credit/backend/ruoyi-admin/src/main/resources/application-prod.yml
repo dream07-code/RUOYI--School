@@ -1,0 +1,45 @@
+# 生产档（spec/01-architecture.md §6 部署拓扑）。
+# 启动方式：SPRING_PROFILES_ACTIVE=prod。**凭据一律走环境变量，不进仓库**，清单见 deploy/README.md。
+#
+# 与开发档的三处实质差异：
+#   1. app.session.store=redis —— Sa-Token 会话与登录失败计数落 Redis，重启不掉线、可多实例；
+#   2. 数据源指向本机 MySQL（与后端同机，单次查询亚毫秒，见 TASK-011 的性能口径）；
+#   3. 存储与 AI 的 provider 由环境变量决定切不切腾讯云。
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/wfit_stusys?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      # 生产 DB 与后端同机：单次查询亚毫秒，20 条连接足够支撑全校并发申报（TASK-011 压测口径）。
+      # 库在远端或负载更高时用 DB_POOL_SIZE 上调。
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 5
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3s
+
+app:
+  session:
+    store: redis
+  init-admin:
+    # 首次启动用来建初始超管；建完即可从环境变量里撤掉（存在则不再重建，见 InitAdmin 初始化逻辑）
+    account: ${INIT_ADMIN_ACCOUNT:admin}
+    password: ${INIT_ADMIN_PASSWORD}
+    name: 系统管理员
+  storage:
+    # 注：当前只有 local 一档实现（COS 待凭据到位后按 StorageProvider 接口补）。生产用 local 时
+    # 附件在落盘的 local-root 下，**必须把该目录纳入备份**——只备份数据库会丢材料。
+    provider: ${STORAGE_PROVIDER:local}
+    local-root: ${STORAGE_LOCAL_ROOT:/var/lib/wfit-stusys/uploads}
+    public-base: /files
+    secret: ${STORAGE_SECRET:}
+  ai:
+    # none = 严格降级（全部不可识别）；local = 规则校验真实执行 + 确定性启发式；
+    # tencent = 生产实现位，需要有 OCR/大模型凭据。上线前需按 SPEC 11-1 用真实材料验准确率
+    provider: ${AI_PROVIDER:local}

@@ -112,6 +112,15 @@
 </template>
 
 <script setup>
+import {
+  CopyDocument,
+  InfoFilled,
+  User,
+  Sort,
+  Upload,
+  Download,
+  Warning
+} from "@element-plus/icons-vue";
 const props = defineProps({
   visible: { type: Boolean, default: false },
   row: { type: Object, default: () => ({}) }

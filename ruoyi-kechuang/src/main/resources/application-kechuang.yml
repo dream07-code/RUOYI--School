@@ -3,7 +3,9 @@ app:
   auth:
     initial-password: ${MEMBER_INITIAL_PASSWORD:Kechuang@123}
   report:
-    points-policy-status: ${REPORT_POINTS_POLICY_STATUS:PENDING_CONFIRMATION}
+    # 积分策略状态：READY 表示规则已确认，日报/周报可正常提交；
+    # PENDING_CONFIRMATION 会让提交接口返回 503 RULES_NOT_CONFIGURED。
+    points-policy-status: ${REPORT_POINTS_POLICY_STATUS:READY}
     points-mode: ${REPORT_POINTS_MODE:FINAL_SCORE}
     max-final-score: ${REPORT_MAX_FINAL_SCORE:3}
     daily-base-points: ${REPORT_DAILY_BASE_POINTS:1}

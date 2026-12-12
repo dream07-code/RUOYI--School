@@ -1,0 +1,16 @@
+target/
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# 本地存储档（app.storage.provider=local）落盘的附件：运行期产物，不是源码
+data/
+**/data/
+
+# 本地凭据，禁止入库
+**/src/main/resources/application-local.yml
+**/src/main/resources/application-local.yaml
+**/src/main/resources/application-local.properties
+
+.idea/
+*.iml
+.DS_Store

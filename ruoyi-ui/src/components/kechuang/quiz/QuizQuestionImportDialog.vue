@@ -7,6 +7,7 @@ import {
   readQuizImportFile
 } from "@/utils/kechuang/quizImport";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { Upload } from "@element-plus/icons-vue";
 const props = defineProps(["modelValue"]);
 const emit = defineEmits(["update:modelValue", "imported"]);
 const visible = computed({

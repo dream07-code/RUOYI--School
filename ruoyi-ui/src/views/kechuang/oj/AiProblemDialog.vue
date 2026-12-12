@@ -4,6 +4,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { cancelAiGeneration, deleteAssessmentProblem, generateAiProblem } from "@/api/kechuang/modules/oj";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { MagicStick } from "@element-plus/icons-vue";
 const props = defineProps({
   modelValue: { default: void 0 },
   prefillTopic: { default: "" },

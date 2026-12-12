@@ -17,6 +17,8 @@ import {
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { languageRuntime, starterCode, starterForProblem } from "./languageTemplates";
+import { languageLabel, verdictMeta } from "@/components/kechuang/ojMeta";
+import { CaretRight, RefreshLeft, Upload } from "@element-plus/icons-vue";
 const route = useRoute();
 const router = useRouter();
 const assessmentId = computed(

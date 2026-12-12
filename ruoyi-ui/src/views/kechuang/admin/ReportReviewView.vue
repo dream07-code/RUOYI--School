@@ -14,6 +14,7 @@ import {
 import { rubricOf } from "@/components/kechuang/report/reportRubric";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
+import { formatDateTime } from "@/utils/kechuang/datetime";
 const props = defineProps(["reportType"]);
 const route = useRoute();
 const router = useRouter();

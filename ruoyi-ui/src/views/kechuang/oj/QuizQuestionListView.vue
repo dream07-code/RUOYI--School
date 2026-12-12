@@ -1,11 +1,17 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { listQuizQuestions, retireQuizQuestion } from "@/api/kechuang/modules/quiz";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { quizAnswerPreview } from "@/components/kechuang/quizMeta";
+import { Edit, Plus, Upload } from "@element-plus/icons-vue";
 const router = useRouter();
+const auth = useAuthStore();
+// 与后端一致：学生只能读，写操作限学院管理员 / 方向负责人
+const canManage = computed(() => auth.isAdmin || auth.isLeader);
 const data = ref(null);
 const loading = ref(false);
 const type = ref("");
@@ -59,8 +65,8 @@ onMounted(load);
       <div class="page__header">
         <span>客观题库</span>
         <div class="header-actions">
-          <el-button :icon="Upload" @click="importVisible = true">批量导入</el-button>
-          <el-button type="primary" :icon="Plus" @click="router.push({ name: 'oj-quiz-new' })">
+          <el-button v-if="canManage" :icon="Upload" @click="importVisible = true">批量导入</el-button>
+          <el-button v-if="canManage" type="primary" :icon="Plus" @click="router.push({ name: 'oj-quiz-new' })">
             创建客观题
           </el-button>
         </div>
@@ -125,6 +131,7 @@ onMounted(load);
       <el-table-column label="操作" width="140">
         <template #default="{ row }">
           <el-button
+            v-if="canManage"
             link
             type="primary"
             :icon="Edit"
@@ -133,7 +140,7 @@ onMounted(load);
             编辑
           </el-button>
           <el-button
-            v-if="row.status !== 'RETIRED'"
+            v-if="canManage && row.status !== 'RETIRED'"
             link
             type="danger"
             :data-test="`retire-${row.id}`"

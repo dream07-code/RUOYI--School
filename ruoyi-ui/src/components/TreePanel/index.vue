@@ -72,6 +72,16 @@
 </template>
 
 <script setup>
+import {
+  ArrowDown,
+  ArrowUp,
+  Refresh,
+  DArrowRight,
+  DArrowLeft,
+  Search,
+  Folder,
+  Document
+} from "@element-plus/icons-vue";
 const props = defineProps({
   // 树形数据
   treeData: {

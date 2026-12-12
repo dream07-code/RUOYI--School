@@ -11,6 +11,8 @@ import {
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { difficultyMetaLabel, languageLabel, problemStatusMeta } from "@/components/kechuang/ojMeta";
+import { Edit, Promotion } from "@element-plus/icons-vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();

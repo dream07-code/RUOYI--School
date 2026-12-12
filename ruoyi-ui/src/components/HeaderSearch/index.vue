@@ -82,6 +82,7 @@ import { getNormalPath } from '@/utils/ruoyi'
 import { isHttp } from '@/utils/validate'
 import useSettingsStore from '@/store/modules/settings'
 import usePermissionStore from '@/store/modules/permission'
+import { Search } from "@element-plus/icons-vue";
 
 const search = ref('')
 const options = ref([])

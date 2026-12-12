@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getStudentDashboard } from "@/api/kechuang/modules/dashboard";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { assessmentStatusMeta, scoreLabel, scoreSourceMeta } from "@/components/kechuang/ojMeta";
+import { reportStatusMeta, scoreStatusMeta } from "@/components/kechuang/statusMeta";
 const router = useRouter();
 const range = ref("7d");
 const data = ref(null);

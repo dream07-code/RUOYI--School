@@ -21,6 +21,7 @@ public interface AnnouncementMapper extends BaseMapper<Announcement> {
             String content,
             Long directionId,
             String directionName,
+            Long createdBy,
             LocalDateTime createdAt) {}
 
     /**

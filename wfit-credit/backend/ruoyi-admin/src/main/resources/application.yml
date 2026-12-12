@@ -1,0 +1,86 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wfit-ruoyi-credit
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 2
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    encoding: UTF-8
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+
+# 若依 JWT Token 配置
+token:
+  header: Authorization
+  secret: ${JWT_SECRET:wfit-ruoyi-credit-secret-key-2026-change-in-production}
+  # 令牌有效期（分钟，默认 30 天）
+  expireTime: 43200
+
+app:
+  init-admin:
+    account: ${INIT_ADMIN_ACCOUNT:admin}
+    password: ${INIT_ADMIN_PASSWORD:}
+    name: 系统管理员
+  login:
+    max-fail: 5
+    lock-minutes: 15
+  session:
+    store: ${SESSION_STORE:memory}
+  storage:
+    provider: ${STORAGE_PROVIDER:local}
+    local-root: ${STORAGE_LOCAL_ROOT:data/uploads}
+    public-base: ${STORAGE_PUBLIC_BASE:/files}
+    secret: ${STORAGE_SECRET:}
+    max-file-size: 20971520
+    upload-token-ttl-seconds: 600
+    cos:
+      secret-id: ${COS_SECRET_ID:}
+      secret-key: ${COS_SECRET_KEY:}
+      region: ${COS_REGION:}
+      bucket: ${COS_BUCKET:}
+      public-base-url: ${COS_PUBLIC_BASE_URL:}
+  ai:
+    provider: ${AI_PROVIDER:local}
+    certificate-no-pattern: ^[A-Za-z0-9\-·—()（）]{4,64}$
+    same-type-limit: 3
+    ocr:
+      secret-id: ${OCR_SECRET_ID:}
+      secret-key: ${OCR_SECRET_KEY:}
+      region: ${OCR_REGION:ap-beijing}
+      max-pdf-pages: ${OCR_MAX_PDF_PAGES:5}
+      render-dpi: ${OCR_RENDER_DPI:150}
+    llm:
+      api-key: ${LLM_API_KEY:}
+      base-url: ${LLM_BASE_URL:https://api.xiaomimimo.com/v1}
+      model: ${LLM_MODEL:mimo-v2.6-pro}
+      timeout-seconds: ${LLM_TIMEOUT_SECONDS:60}
+      temperature: 0.0

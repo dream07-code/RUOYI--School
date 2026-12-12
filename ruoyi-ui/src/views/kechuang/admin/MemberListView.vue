@@ -1,12 +1,15 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { listMembers } from "@/api/kechuang/modules/members";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
+import { useAuthStore } from "@/store/modules/kechuangAuth";
 const router = useRouter();
-const directions = useDirectionsStore();
+const auth = useAuthStore();
+// 后端 create 走 MemberScopePolicy.direction：负责人可在所辖方向建学生，管理员可建任意方向
+const canCreate = computed(() => auth.isAdmin || auth.isLeader);
 const data = ref(null);
 const loading = ref(false);
 const page = ref(1);
@@ -50,8 +53,8 @@ onMounted(async () => {
     <template #header>
       <div class="page__header">
         <span>人员管理</span>
-        <el-button data-test="batch-import" @click="goBatchImport">批量导入</el-button>
-        <el-button type="primary" data-test="create-member" @click="goCreate">添加学生</el-button>
+        <el-button v-if="canCreate" data-test="batch-import" @click="goBatchImport">批量导入</el-button>
+        <el-button v-if="canCreate" type="primary" data-test="create-member" @click="goCreate">添加学生</el-button>
       </div>
     </template>
 

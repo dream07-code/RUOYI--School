@@ -11,6 +11,8 @@ import {
 import { rubricOf } from "@/components/kechuang/report/reportRubric";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
+import { reportStatusMeta, scoreStatusMeta } from "@/components/kechuang/statusMeta";
+import { formatDateTime } from "@/utils/kechuang/datetime";
 const props = defineProps(["modelValue", "reportType", "reportId"]);
 const emit = defineEmits(["update:modelValue", "scored"]);
 const directions = useDirectionsStore();

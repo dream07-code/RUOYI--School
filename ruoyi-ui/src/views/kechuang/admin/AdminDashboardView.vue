@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getAdminDashboard } from "@/api/kechuang/modules/dashboard";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { DataAnalysis, Document, Memo, UserFilled } from "@element-plus/icons-vue";
 const router = useRouter();
 const range = ref("30d");
 const data = ref(null);

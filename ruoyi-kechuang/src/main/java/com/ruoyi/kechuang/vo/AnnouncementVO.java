@@ -13,4 +13,5 @@ public record AnnouncementVO(
     String scope,
     String directionId,
     String directionName,
+    String createdBy,
     OffsetDateTime createdAt) {}

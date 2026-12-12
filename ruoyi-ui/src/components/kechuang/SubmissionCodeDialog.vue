@@ -3,6 +3,7 @@ import { ref, watch } from "vue";
 import { ElMessage } from "element-plus";
 import { getSubmissionCode } from "@/api/kechuang/modules/oj";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { languageLabel } from "@/components/kechuang/ojMeta";
 const props = defineProps(["modelValue", "submissionId"]);
 const emit = defineEmits(["update:modelValue"]);
 const code = ref("");

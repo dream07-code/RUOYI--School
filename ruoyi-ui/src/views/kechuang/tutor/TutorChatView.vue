@@ -1,5 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { requireRoles } from "@/utils/kechuang/roleGuard";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { listAssessmentProblems } from "@/api/kechuang/modules/oj";
 import {
@@ -12,7 +14,10 @@ import {
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
+import { formatDateTime } from "@/utils/kechuang/datetime";
+import { ChatDotRound, Delete, MagicStick, MoreFilled, Plus, Promotion, TrendCharts } from "@element-plus/icons-vue";
 const auth = useAuthStore();
+const router = useRouter();
 const tab = ref("chat");
 const conversations = ref([]);
 const conversationsLoading = ref(true);
@@ -210,6 +215,7 @@ async function send(text) {
   }
 }
 onMounted(async () => {
+  if (!(await requireRoles(["STUDENT"], router, "AI 助教仅学生账号可用"))) return;
   await Promise.all([loadProblems(), loadConversations()]);
   await scrollToBottom();
 });

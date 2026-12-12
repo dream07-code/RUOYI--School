@@ -1,13 +1,21 @@
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { createMember } from "@/api/kechuang/modules/members";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
+import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 const router = useRouter();
 const directions = useDirectionsStore();
+const auth = useAuthStore();
+// 负责人只能在本辖区建学生：下拉仅列所辖方向
+const directionOptions = computed(() =>
+  auth.isAdmin
+    ? directions.items
+    : directions.items.filter((d) => auth.managedDirectionIds.includes(String(d.id)))
+);
 const formRef = ref();
 const submitting = ref(false);
 const form = reactive({
@@ -80,7 +88,7 @@ function cancel() {
 
       <el-form-item label="方向" prop="directionId">
         <el-select v-model="form.directionId" style="width: 100%">
-          <el-option v-for="d in directions.items" :key="d.id" :label="d.name" :value="d.id" />
+          <el-option v-for="d in directionOptions" :key="d.id" :label="d.name" :value="d.id" />
         </el-select>
       </el-form-item>
 

@@ -12,6 +12,7 @@ import {
 import { reviewReturnAction } from "@/utils/kechuang/backNavigation";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
+import { memberNameLabel, scoreLabel, submissionStatusMeta, verdictMeta } from "@/components/kechuang/ojMeta";
 const route = useRoute();
 const router = useRouter();
 const submissionId = computed(() => route.params.submissionId);

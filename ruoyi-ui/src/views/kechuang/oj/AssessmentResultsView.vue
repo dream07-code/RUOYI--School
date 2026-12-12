@@ -13,6 +13,9 @@ import {
 import { listAnswerSheets, getMyAnswerSheet, getQuizReviewSummary } from "@/api/kechuang/modules/quiz";
 import { exportMemberScores } from "@/utils/kechuang/scoreExport";
 import { describeError, toApiError } from "@/api/kechuang/errors";
+import { assessmentStatusMeta, resultStatusMeta, scoreLabel, scoreSourceMeta, verdictMeta } from "@/components/kechuang/ojMeta";
+import { formatDateTime } from "@/utils/kechuang/datetime";
+import { Download, EditPen, Tickets, View } from "@element-plus/icons-vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
