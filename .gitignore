@@ -49,3 +49,6 @@ nbdist/
 node_modules/
 ruoyi-ui/dist/
 .DS_Store
+
+# ruoyi-credit 本地附件存储（app.storage.local-root 默认 data/uploads）
+data/
