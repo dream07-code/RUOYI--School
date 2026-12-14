@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# 学分申报模块默认配置（由 CreditPropertySourceConfiguration 通过 @PropertySource 加载）
+#
+# 约定：模块配置只放这里，不修改 ruoyi-admin/application.yml；
+#       主应用同名配置或环境变量优先级更高，可直接覆盖。
+# ---------------------------------------------------------------------------
+app:
+  init-admin:
+    # 统一平台模式下必须关闭：若依已有超管 admin，模块若再建一次会用配置的密码覆盖它。
+    # 独立部署该模块时才置为 true。
+    enabled: false
+    account: ${CREDIT_INIT_ADMIN_ACCOUNT:admin}
+    password: ${CREDIT_INIT_ADMIN_PASSWORD:}
+    name: 系统管理员
+
+  login:
+    max-fail: 5
+    lock-minutes: 15
+
+  # 批量导入学生/教师时的初始密码规则：LAST6 = 学号/工号后 6 位；其他值按字面量
+  import-settings:
+    initial-password: ${CREDIT_IMPORT_INITIAL_PASSWORD:LAST6}
+
+  storage:
+    provider: ${CREDIT_STORAGE_PROVIDER:local}
+    local-root: ${CREDIT_STORAGE_ROOT:data/uploads}
+    public-base: /files
+    max-file-size: 20971520
+    upload-token-ttl-seconds: 600
+
+  ai:
+    provider: ${CREDIT_AI_PROVIDER:local}
+
+# Spring AI 的 OpenAI 自动配置在没有密钥时会直接启动失败；上游在 application.yml 里排除。
+# 本仓库不改若依主配置，改在模块配置里排除（逗号分隔可绑定为 List<String>）。
+spring:
+  autoconfigure:
+    exclude: >-
+      org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration,
+      org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration,
+      org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration,
+      org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration,
+      org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration,
+      org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration

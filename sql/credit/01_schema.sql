@@ -1,15 +1,14 @@
 -- ----------------------------------------------------------------------------
--- WFIT-credit（学分申报）业务库建表与初始数据
+-- ruoyi-credit（学分申报）业务表与初始数据
 --
--- 来源：wfit-credit 子项目自带的 Flyway 迁移 V1~V7（按其原样汇总，便于独立部署时一次性建库）。
+-- 来源：WFIT-credit 上游 Flyway V1~V7（按其原样汇总，便于一次性建库）。
 -- 说明：
---   1. 本文件只包含 credit 自有业务表（user/student/teacher/college/class/semester/
+--   1. 仅包含 credit 自有业务表（user/student/teacher/college/class/semester/
 --      competition/credit_rule/application/audit_record/ai_audit_result），
---      **不含**若依 sys_* 表——统一平台侧这些表已存在，无需重复创建。
---   2. credit 自身的 RBAC 种子（sys_role 1~5、sys_menu 2000~2012）在其 V8 迁移中，
---      与若依 sys_role 1/2 存在主键冲突。阶段一为独立库运行，仍由该子项目的 Flyway 管理；
---      若将来把后端合并进本仓库（阶段二），需要重映射这部分 ID。
---   3. 执行顺序：本文件 → 02_ruoyi_menu.sql（统一平台菜单）
+--      **不含**若依 sys_* 表（统一平台已有）。
+--   2. 上游 V8（若依表 + 角色/菜单种子）不在此文件；统一平台侧的角色与菜单见
+--      02_ruoyi_menu.sql（menu_id 取 3100~3199）。
+--   3. 上游 V9（给系统管理员补菜单）针对上游历史缺陷，本仓库已把结论直接写进 02。
 -- ----------------------------------------------------------------------------
 
 

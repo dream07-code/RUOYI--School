@@ -1,8 +1,0 @@
-.DS_Store
-.idea/
-*.iml
-.vscode/
-*.log
-.env
-.env.local
-.env.*.local

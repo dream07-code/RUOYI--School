@@ -2,6 +2,7 @@ import { createWebHistory, createRouter } from 'vue-router'
 /* Layout */
 import Layout from '@/layout'
 import { kechuangRoutes } from '@/router/modules/kechuang'
+import { creditRoutes } from '@/router/modules/credit'
 
 /**
  * Note: 路由配置项
@@ -91,7 +92,8 @@ export const constantRoutes = [
       }
     ]
   },
-  ...kechuangRoutes
+  ...kechuangRoutes,
+  ...creditRoutes
 ]
 
 // 动态路由，基于用户权限动态去加载

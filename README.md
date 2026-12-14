@@ -29,9 +29,12 @@
 │       └── resources/
 │           ├── application-kechuang.yml  # 模块默认配置（自动加载，不改 ruoyi-admin/application.yml）
 │           └── kechuang-mapper/          # MyBatis XML 映射文件
-├── wfit-credit/                      # 【子项目·阶段一】学分申报（WFIT-credit）
-│                                     #   ⚠ 独立后端(8081)+独立前端(5174)，尚未按第四节标准改造成
-│                                     #   ruoyi-credit 模块，未达标项见第六节
+├── ruoyi-credit/                     # 【业务模块】学分申报后端（包名 com.ruoyi.credit）
+│   └── src/main/
+│       ├── java/com/ruoyi/credit/     # 控制器(/credit/*)、服务、DAO(MyBatis-Plus 隔离 com.ruoyi.credit.dao)
+│       └── resources/
+│           ├── application-credit.yml # 模块默认配置（@PropertySource 加载）
+│           └── META-INF/spring.factories # 自动配置排除（Spring AI 无密钥时不启动失败）
 ├── ruoyi-ui/                         # 若依 Vue 3 (JS) 前端
 │   ├── package.json
 │   └── src/
@@ -220,78 +223,79 @@ cd ruoyi-ui && npm run build:prod
 
 ---
 
-## 六、WFIT-credit（学分申报）接入现状 —— **阶段一：未达模块标准**
+## 六、ruoyi-credit（学分申报）模块接入说明
 
-> 仓库：https://github.com/Epiphany0130/WFIT-credit
-> **结论先说**：当前是"同一仓库 + 并列运行 + 统一入口"，**没有**按《四、其他同学如何新增自己的
-> ruoyi-xxx 模块》改造成 `ruoyi-credit` Maven 模块。老师合并前请先读本节 6.3 的未达标清单。
+> 上游仓库：https://github.com/Epiphany0130/WFIT-credit
+> 状态：**已按第四节《其他同学如何新增自己的 ruoyi-xxx 模块》标准接入**，与 `ruoyi-kechuang` 同级。
 
-### 6.1 当前形态
+### 6.1 落位
 
-| 项 | 现状 |
+| 项 | 位置 / 值 |
 | --- | --- |
-| 代码位置 | `wfit-credit/`（整仓并入，保留其 `backend/`、`frontend/`、`docs/` 结构） |
-| 后端 | 独立 Spring Boot 进程，端口 **8081**，父 POM 为 **`com.ruoyi:ruoyi:3.8.9`** / Spring Boot 3.5.3 |
-| 前端 | 独立 Vite 工程，端口 **5174**，**Ant Design Vue 4 + TypeScript** |
-| 数据库 | 独立库 `wfit_stusys`，由它自带的 Flyway（V1~V9）管理 |
-| 统一平台入口 | 菜单 `3100`（目录 M）+ `3101`（子菜单 C），`component = credit/WfitCreditFrame`，iframe 内嵌 5174 |
-| 建表 / 菜单脚本 | `sql/credit/01_schema.sql`、`sql/credit/02_ruoyi_menu.sql`（ID 取 **3100~3199** 段） |
-| 登录 | 与统一平台**各一套**：子项目登录校验它自己库里的 `sys_user`，点开菜单后仍需登录一次 |
+| 后端模块 | `ruoyi-credit/`（`com.ruoyi:ruoyi-credit:3.9.3`，继承父 POM；已在根 `pom.xml` 的 `<modules>`、`<dependencyManagement>` 与 `ruoyi-admin/pom.xml` 登记） |
+| 包名 / 接口前缀 | `com.ruoyi.credit` / `/credit/*` |
+| ORM 隔离 | Mapper 全部在 `com.ruoyi.credit.dao`（MyBatis-Plus），由 `CreditMybatisPlusConfiguration` 的 `creditSqlSessionFactory` 独占扫描；未占用若依 `@MapperScan("com.ruoyi.**.mapper")` |
+| 模块配置 | `application-credit.yml` + `CreditPropertySourceConfiguration`（自定义 YAML 工厂），不改 `ruoyi-admin/application.yml` |
+| 异常处理 | `CreditExceptionHandler` 限定 `basePackages = "com.ruoyi.credit.controller"`，不影响若依 `GlobalExceptionHandler` |
+| 前端页面 | `ruoyi-ui/src/views/credit/`（12 个页面，Element Plus + JS） |
+| 前端接口 | `ruoyi-ui/src/api/credit/`（10 个模块） |
+| 前端组件 / 工具 / 状态 | `components/credit/`、`utils/credit/`、`store/modules/creditAuth.js` |
+| 详情页路由 | `ruoyi-ui/src/router/modules/credit.js`（申报新建/编辑，侧栏入口仍走 `sys_menu`） |
+| SQL | `sql/credit/01_schema.sql`（业务表）、`sql/credit/02_ruoyi_menu.sql`（角色 + 菜单，**menu_id 3100~3199**） |
 
-### 6.2 已符合标准的部分
+### 6.2 为适配本仓库所做的改造（业务代码侧，未改若依核心）
 
-| README 要求 | 现状 |
+上游虽然对齐了若依 3.9.3 / Spring Boot 4.1.2 / Element Plus，但仍依赖它对若依框架的**私有改动**。
+本仓库红线是「零改动若依核心」，因此以下能力都在模块内重新实现：
+
+| 上游依赖 | 本仓库处理 |
 | --- | --- |
-| 接口前缀 `/xxx/*` | ✅ 子项目本身就是 `/credit/*` |
-| 菜单 ID 取 `3100~3199` | ✅ 已从误用的 3030/3031 迁移到 3100/3101 |
-| SQL 放 `sql/xxx/` 且分 `01_schema` / `02_ruoyi_menu` | ✅ 已拆分到 `sql/credit/` |
-| 前端页面按模块归档 | ✅ 容器组件在 `ruoyi-ui/src/views/credit/` |
-| 顶级菜单结构 | ✅ 目录(M) + 子菜单(C)（若依不会给顶级 `C` 套 Layout，直接配会脱壳） |
+| `ISysUserService.syncUserWithRole(...)`（上游改过 ruoyi-system） | 新增 `CreditSysUserSync`：用若依现有 `insertUser/updateUserProfile` + `SysUserRoleMapper` 实现同语义，按 `role_key` 绑定 |
+| `UserProfileExtProvider` / `PasswordChangePolicy` SPI（上游改过 ruoyi-common） | 改为 `GET /credit/me`（角色/档案/强制改密标记）与 `POST /credit/me/password-changed` |
+| `SecurityUtils.getUserIdOrNull()` | 模块内 `com.ruoyi.credit.security.SecurityUtils` 自行实现 |
+| `BizException extends ServiceException`（上游把若依异常类改成非 final） | 改为继承 `RuntimeException` + 模块内 `CreditExceptionHandler` 转若依风格响应 |
+| `TableDataInfo.of(...)`（上游加过静态工厂） | 新增 `common/util/PageTables.of(...)` 桥接 |
+| `FileUploadUtils.assertAllowedExtension/assertSafeContent`（上游扩展过） | `storage/AttachmentRules` 内实现同规则（白名单 + 伪装内容拦截） |
+| MyBatis-Plus Mapper 放在 `mapper` 包 | 全部迁到 `com.ruoyi.credit.dao`（35 处引用同步替换） |
+| 依赖版本靠上游根 POM 管理 | 6 个第三方依赖（easyexcel 4.0.3 / cos 5.6.279 / tencentcloud-sdk 3.2.27 / pdfbox 3.0.8 / spring-ai 2.0.2 / spring-boot-starter-test）在模块 pom 内显式声明 |
+| Spring AI OpenAI 自动配置在上游 `application.yml` 排除 | 用 `CreditEnvironmentPostProcessor`（`META-INF/spring.factories`）在**自动配置决策前**排除，保持主配置零改动 |
+| 自建超管（`app.init-admin`） | 增加 `enabled` 开关并默认 **false**：统一平台由若依 `admin` 承担，避免覆盖其密码 |
+| 控制器/服务 Bean 与 kechuang 重名（`AuditController` / `AuditServiceImpl`） | 显式指定 Bean 名（`creditAuditController` / `creditAuditServiceImpl` 等） |
 
-### 6.3 未达标项清单（逐条可验收，供合并前核对）
-
-| # | 标准要求（README 第四节） | 现状 | 影响 | 验收标准 |
-| --- | --- | --- | --- | --- |
-| **U1** | 第 1 步：新建 Maven 模块 `ruoyi-credit`，继承父 POM `com.ruoyi:ruoyi:3.9.3`，并在根 `pom.xml` 的 `<modules>`/`<dependencyManagement>` 与 `ruoyi-admin/pom.xml` 登记 | ❌ 仍是独立工程，父 POM `3.8.9` | 无法与主服务同进程部署；版本双轨 | `./mvnw compile` 一次编译出 6 个模块，`ruoyi-admin` 依赖中出现 `ruoyi-credit` |
-| **U2** | 第 1 步：MyBatis-Plus Mapper 放 `com.ruoyi.credit.dao`，并声明独立 `SqlSessionFactory`（**不得**放 `mapper` 包） | ❌ 11 个 `BaseMapper` 走子项目自带 3.8.9 配置 | 合并后会被若依 `@MapperScan("com.ruoyi.**.mapper")` 抢走，出现双工厂注入歧义 | 与 `ruoyi-kechuang` 同样处理：`creditSqlSessionFactory` 只扫 `com.ruoyi.credit.dao`，启动无 `expected single matching bean` 报错 |
-| **U3** | 第 1 步：模块配置放 `application-credit.yml` + `@PropertySource`，不改 `ruoyi-admin/application.yml` | ❌ 使用子项目自己的 `application.yml` / `application-prod.yml` | 配置入口分裂 | 主服务启动时自动加载 `application-credit.yml`，`ruoyi-admin` 配置零改动 |
-| **U4** | 第 1 步：异常处理加 `@RestControllerAdvice(basePackages = "com.ruoyi.credit.controller")` | ❌ 使用子项目 3.8.9 的全局异常体系 | 合并后与若依 `GlobalExceptionHandler` 冲突/覆盖 | 仅拦截 credit 包，若依接口错误响应格式不变 |
-| **U5** | 第 2 步：前端**纯 Vue 3 JS**，页面放 `ruoyi-ui/src/views/credit/`，接口 `api/credit/` | ❌ 独立 AntD + TS 工程（23 个 `.ts`、17 个页面用 AntD） | 无法并入 `ruoyi-ui` 构建 | 22 个页面改写为 Element Plus + JS，`npm run build:prod` 单工程产出 |
-| **U6** | 第 1/2 步隐含：与统一平台共用若依登录 | ❌ 两套账号（子项目 `sys_user` vs 统一平台 `sys_user`） | 用户要点两次登录，权限无法统一 | 点开菜单即在统一平台登录态下工作，无二次登录 |
-
-### 6.4 未达标的技术根因（不是配置问题，需改代码）
-
-1. **框架 API 缺失**：子项目依赖若依 3.8.9 才有的
-   `UserProfileExtProvider`、`PasswordChangePolicy`、`SecurityUtils.getUserIdOrNull()`，
-   本仓库 3.9.3 **不存在**这三个 API（会直接编译失败）。
-2. **安全链冲突**：子项目自带 `SecurityConfig`（在其 `ruoyi-framework` 内），与统一平台若依 3.9.3
-   的安全链只能保留一套。
-3. **依赖版本**：easyexcel、腾讯云 COS/OCR SDK、pdfbox、Spring AI 在 Spring Boot 4.1.2 下**未验证**。
-4. **账号体系**：子项目登录校验它自己库的 `sys_user`（V8 建表），与统一平台是两套，需要映射/迁移。
-5. **前端技术栈**：AntD + TS → Element Plus + JS，是重写而非搬迁。
-
-### 6.5 阶段一如何使用
+### 6.3 启动与初始化
 
 ```bash
-# 1) 建库（独立库，Flyway 会自动执行到 V9）
-mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS wfit_stusys DEFAULT CHARSET utf8mb4"
-
-# 2) 启动子项目后端（8081）
-cd wfit-credit/backend && ./mvnw -DskipTests package
-SPRING_PROFILES_ACTIVE=prod DB_USERNAME=root DB_PASSWORD=*** \
-  INIT_ADMIN_PASSWORD=*** java -jar ruoyi-admin/target/ruoyi-admin-3.8.9.jar --server.port=8081
-
-# 3) 启动子项目前端（5174，已代理到 8081）
-cd wfit-credit/frontend && npm install && npx vite --port 5174
-
-# 4) 统一平台菜单（在 ry-vue 库执行，ID 取 3100~3199）
+# 1) 基础库 + 科创 + 学分脚本（ry-vue）
+mysql -uroot -p ry-vue < sql/ry_20261117.sql
+mysql -uroot -p ry-vue < sql/quartz.sql
+mysql -uroot -p ry-vue < sql/kechuang/01_schema.sql
+mysql -uroot -p ry-vue < sql/kechuang/02_ruoyi_menu.sql
+mysql -uroot -p ry-vue < sql/kechuang/03_ruoyi_roles.sql
+mysql -uroot -p ry-vue < sql/credit/01_schema.sql
 mysql -uroot -p ry-vue < sql/credit/02_ruoyi_menu.sql
+
+# 2) 打包（7 个模块，含 ruoyi-credit）
+./mvnw -DskipTests package
+
+# 3) 启动（默认 8080）
+java -jar ruoyi-admin/target/ruoyi-admin.jar
+
+# 4) 前端
+cd ruoyi-ui && npm install && npm run dev
 ```
 
-### 6.6 阶段二路线图（建议按此顺序，每步可停）
+学分模块首次使用前，需要让当前账号在学分库有业务身份。若依超管 `admin` 可直接执行：
 
-1. **U1+U3+U4**：搭 `ruoyi-credit` 模块骨架，把 controller/service/domain 迁入，先让它编译通过（补齐 3.8.9 缺失 API）。
-2. **U2**：Mapper 迁 `dao` 包 + 独立 `SqlSessionFactory`，与 kechuang 同款隔离方案。
-3. **U6**：账号映射（credit `user`/`student`/`teacher` ↔ 若依 `sys_user` + 角色），打通单点登录。
-4. **U5**：22 个页面重写为 Element Plus + JS，接入若依动态路由，删除独立前端工程。
-5. 收尾：删掉 `wfit-credit/frontend`、`sql/credit/01_schema.sql` 合并进主库脚本、更新本节为"已达标"。
+```sql
+INSERT INTO `user` (id, account, password_hash, name, role, status, must_change_password)
+SELECT user_id, user_name, password, nick_name, 'SYSTEM_ADMIN', 'ACTIVE', 0
+FROM sys_user WHERE user_name = 'admin';
+```
+
+其余角色（学生/班主任/学院管理员/学工处管理员）由模块内的账号同步逻辑在导入/创建时自动写入 `sys_user` + `sys_user_role`。
+
+### 6.4 已知限制
+
+1. **强制改密**：若依改密后需要前端调用 `POST /credit/me/password-changed` 清除标记（上游用 SPI 自动完成）；当前页面登录流程未内置该调用，标记可能残留，属功能待完善项。
+2. **AI 审核**：默认 `app.ai.provider=local`（规则校验）；要接腾讯云 OCR/大模型需配置凭据并调整 `application-credit.yml`。
+3. **菜单授权**：`02_ruoyi_menu.sql` 按上游 V8 的授权关系映射；若上游后续调整角色可见范围，需同步维护该脚本。

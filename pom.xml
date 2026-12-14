@@ -183,6 +183,11 @@
                 <artifactId>ruoyi-kechuang</artifactId>
                 <version>${ruoyi.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-credit</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
 
         </dependencies>
     </dependencyManagement>
@@ -195,6 +200,7 @@
         <module>ruoyi-generator</module>
         <module>ruoyi-common</module>
         <module>ruoyi-kechuang</module>
+        <module>ruoyi-credit</module>
     </modules>
     <packaging>pom</packaging>
 

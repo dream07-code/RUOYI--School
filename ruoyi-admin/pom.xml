@@ -60,6 +60,12 @@
             <artifactId>ruoyi-kechuang</artifactId>
         </dependency>
 
+        <!-- 学分申报业务模块 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-credit</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
