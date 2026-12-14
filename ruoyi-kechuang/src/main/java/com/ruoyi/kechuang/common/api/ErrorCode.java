@@ -9,6 +9,8 @@ public enum ErrorCode {
     INVALID_CREDENTIALS("Invalid credentials"),
     REFRESH_TOKEN_INVALID("Refresh token invalid"),
     FORBIDDEN("Forbidden"),
+    /** 若依账号存在，但科创侧没有成员档案（app_user/member），需要先建档。 */
+    IDENTITY_NOT_PROVISIONED("科创成员档案未建立"),
     PASSWORD_CHANGE_REQUIRED("Password change required"),
     ACCOUNT_DISABLED("Account disabled"),
     MEMBER_REMOVED("Member removed"),

@@ -40,7 +40,10 @@ public class KechuangExceptionHandler extends ResponseEntityExceptionHandler {
         if (exception.status() == 429) {
             builder.header("Retry-After", "60");
         }
-        if (exception.code() == ErrorCode.INVALID_REQUEST) {
+        // 这两种码的 message 是"给用户看的可执行提示"（字段名/合法范围、去成员管理建档），
+        // 内容是固定的，不含用户输入，因此可以直接回显；其余码只回错误码，避免泄露内部信息。
+        if (exception.code() == ErrorCode.INVALID_REQUEST
+                || exception.code() == ErrorCode.IDENTITY_NOT_PROVISIONED) {
             log.warn("Request payload rejected: {}", exception.getMessage());
             return builder.body(ApiResponse.failure(exception.code(), exception.getMessage()));
         }

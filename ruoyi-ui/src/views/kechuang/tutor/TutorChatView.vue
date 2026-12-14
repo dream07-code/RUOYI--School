@@ -15,6 +15,7 @@ import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { formatDateTime } from "@/utils/kechuang/datetime";
+import TutorProfilePanel from "@/components/kechuang/tutor/TutorProfilePanel.vue";
 import { ChatDotRound, Delete, MagicStick, MoreFilled, Plus, Promotion, TrendCharts } from "@element-plus/icons-vue";
 const auth = useAuthStore();
 const router = useRouter();

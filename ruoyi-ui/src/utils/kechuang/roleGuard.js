@@ -1,5 +1,6 @@
 import { ElMessage } from "element-plus";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
+import { describeError, toApiError } from "@/api/kechuang/errors";
 
 /**
  * 页面级角色守卫：与后端各 ScopePolicy 保持同一口径。
@@ -21,7 +22,13 @@ export async function requireRoles(roles, router, message) {
   const auth = useAuthStore();
   await auth.ensureLoaded();
   if (roles.includes(auth.role)) return true;
-  ElMessage.warning(message || "当前账号无权访问该功能");
+  // 身份拉取本身失败（典型：账号只有若依身份、没建科创成员档案）时，直接透出后端给的
+  // 可执行提示。否则会提示成"仅学生账号可用"，把人往"权限配错了"的错误方向引。
+  if (!auth.role && auth.loadError) {
+    ElMessage.error(describeError(toApiError(auth.loadError)));
+  } else {
+    ElMessage.warning(message || "当前账号无权访问该功能");
+  }
   router.replace({ name: auth.homeRouteName });
   return false;
 }

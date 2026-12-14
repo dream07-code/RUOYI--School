@@ -476,6 +476,9 @@ public class MemberServiceImpl implements MemberService {
     private void ensureRuoyiUser(String account, String displayName, String encodedPassword) {
         SysUser existing = sysUserService.selectUserByUserName(account);
         if (existing != null) {
+            // 账号可能先由若依「用户管理」建过：此时不重复建号，但必须补绑科创角色，
+            // 否则登录后侧边栏空白（早期直接在用户管理建号的同学就踩过这个坑）。
+            roleBinding.bindStudent(account);
             return;
         }
         SysUser sysUser = new SysUser();

@@ -7,8 +7,10 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.kechuang.common.api.ErrorCode;
 import com.ruoyi.kechuang.common.exception.ApiException;
 import com.ruoyi.kechuang.dao.AppUserMapper;
+import com.ruoyi.kechuang.dao.MemberMapper;
 import com.ruoyi.kechuang.dao.LeaderDirectionScopeMapper;
 import com.ruoyi.kechuang.entity.AppUser;
+import com.ruoyi.kechuang.entity.Member;
 import com.ruoyi.kechuang.entity.LeaderDirectionScope;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -24,7 +26,9 @@ import org.springframework.stereotype.Component;
  * <ul>
  *   <li>若依超级管理员（{@code sysUser.isAdmin()}）若尚未在 {@code app_user} 建档，自动懒创建为
  *       {@code COLLEGE_ADMIN}，保证外键与审计记录完整可用；</li>
- *   <li>普通账号按 {@code app_user} 中的角色、成员关联与方向负责人授权范围解析 {@link SessionPrincipal}。</li>
+ *   <li>普通账号按 {@code app_user} 中的角色、成员关联与方向负责人授权范围解析 {@link SessionPrincipal}；</li>
+ *   <li>若账号只有若依身份、尚无 {@code app_user}：能按「学号 = 登录名」匹配到在籍成员则自动接上，
+ *       否则抛 {@code IDENTITY_NOT_PROVISIONED}，提示去「成员管理」建档（而不是报"没有权限"）。</li>
  * </ul>
  */
 @Component
@@ -34,11 +38,15 @@ public class KechuangIdentityResolver {
 
     private final AppUserMapper appUserMapper;
     private final LeaderDirectionScopeMapper leaderScopeMapper;
+    private final MemberMapper memberMapper;
 
     public KechuangIdentityResolver(
-            AppUserMapper appUserMapper, LeaderDirectionScopeMapper leaderScopeMapper) {
+            AppUserMapper appUserMapper,
+            LeaderDirectionScopeMapper leaderScopeMapper,
+            MemberMapper memberMapper) {
         this.appUserMapper = appUserMapper;
         this.leaderScopeMapper = leaderScopeMapper;
+        this.memberMapper = memberMapper;
     }
 
     public SessionPrincipal resolveCurrentUser() {
@@ -103,7 +111,57 @@ public class KechuangIdentityResolver {
         if (sysUser.isAdmin()) {
             return provisionCollegeAdmin(sysUser);
         }
-        throw ApiException.forbidden();
+        // 若依「用户管理」里建的账号只有 sys_user + 角色，没有科创成员档案（app_user/member）。
+        // 这类账号能登录、侧边栏也有菜单，但每个 /kechuang/** 都会走到这里。
+        // 若已经有同一学号的成员档案（例如先导入成员、后建账号），直接接上，不要求重建；
+        // 否则明确告知"缺业务身份"，而不是笼统的"没有权限"——后者会让人以为是授权配错了。
+        AppUser linked = provisionFromExistingMember(sysUser);
+        if (linked != null) {
+            return linked;
+        }
+        throw ApiException.identityNotProvisioned();
+    }
+
+    /**
+     * 按「学号 = 登录名」接上已存在的成员档案（成员先建、账号后建的场景）。
+     *
+     * <p>只在成员在籍、且该成员还没有其他登录账号时生效；否则返回 null 交给上层报错。
+     */
+    private AppUser provisionFromExistingMember(SysUser sysUser) {
+        Member member = memberMapper.selectOne(
+                Wrappers.<Member>lambdaQuery().eq(Member::getStudentNo, sysUser.getUserName()));
+        if (member == null || !"ACTIVE".equals(member.getMembershipStatus())) {
+            return null;
+        }
+        AppUser bound = appUserMapper.selectOne(
+                Wrappers.<AppUser>lambdaQuery().eq(AppUser::getMemberId, member.getId()));
+        if (bound != null) {
+            return null;
+        }
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        AppUser created = new AppUser();
+        created.setAccount(sysUser.getUserName());
+        created.setMemberId(member.getId());
+        created.setPasswordHash(RUOYI_DELEGATED_PASSWORD);
+        created.setRole("STUDENT");
+        created.setMustChangePassword(false);
+        created.setStatus("ENABLED");
+        String displayName = sysUser.getNickName();
+        created.setDisplayName(
+                displayName != null && !displayName.isBlank() ? displayName : member.getName());
+        created.setAuthRevision(1L);
+        created.setLastLoginAt(now);
+        created.setVersion(1L);
+        created.setCreatedAt(now);
+        created.setUpdatedAt(now);
+        try {
+            appUserMapper.insert(created);
+            return created;
+        } catch (DuplicateKeyException ignored) {
+            AppUser concurrent = appUserMapper.selectOne(
+                    Wrappers.<AppUser>lambdaQuery().eq(AppUser::getAccount, sysUser.getUserName()));
+            return concurrent;
+        }
     }
 
     private AppUser provisionCollegeAdmin(SysUser sysUser) {
