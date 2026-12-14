@@ -1,0 +1,34 @@
+/**
+ * 科创中枢的主题变量层。
+ *
+ * 背景：`src/views/kechuang/**` 与 `src/components/kechuang/**` 里用了 190+ 处
+ * `var(--app-ink)` / `var(--app-border)` 之类的语义变量，但整个工程里**没有任何地方定义它们**
+ * （从 TS 转 JS 时丢了主题文件）。变量未定义时声明失效，于是出现「白底白字」——
+ * 例如 AI 助教的建议按钮写了 `background:#fff`，`color:var(--app-ink)` 失效后继承浅色文字。
+ *
+ * 做法：把 `--app-*` 一次性映射到 Element Plus 的语义变量（`--el-*`），
+ * 这样明/暗主题由 Element Plus 的 `html.dark` 自动切换，科创模块不需要各自区分配色。
+ */
+
+:root {
+  /* 文本 */
+  --app-ink: var(--el-text-color-primary);
+  --app-text-primary: var(--el-text-color-primary);
+  --app-muted: var(--el-text-color-secondary);
+  --app-text-secondary: var(--el-text-color-secondary);
+
+  /* 背景与边框 */
+  --app-surface: var(--el-bg-color);
+  --app-surface-soft: var(--el-fill-color-light);
+  --app-border: var(--el-border-color-lighter);
+  --app-border-strong: var(--el-border-color);
+
+  /* 主色与点缀 */
+  --app-brand: var(--el-color-primary);
+  --app-accent: var(--el-color-primary);
+
+  /* 其它 */
+  --app-shadow: var(--el-box-shadow-light);
+  --app-control-radius: var(--el-border-radius-base);
+  --app-transition: 0.2s ease;
+}

@@ -686,7 +686,8 @@ onMounted(async () => {
   padding: 6px 12px;
   border: 1px solid var(--app-border);
   border-radius: 999px;
-  background: #fff;
+  /* 明暗主题通用：不要写死 #fff，否则暗色下白底白字（曾出现文字全看不清） */
+  background: var(--app-surface-soft);
   color: var(--app-ink);
   font-size: 12px;
   cursor: pointer;

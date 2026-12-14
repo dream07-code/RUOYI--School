@@ -8,6 +8,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import locale from 'element-plus/es/locale/lang/zh-cn'
 
 import '@/assets/styles/index.scss' // global css
+import '@/assets/styles/kechuang-theme.css' // 科创模块语义变量（映射到 --el-*，跟随明暗主题）
 
 import App from './App'
 import store from './store'
