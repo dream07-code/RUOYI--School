@@ -68,11 +68,22 @@
 - **Redis**：6.0+（若依登录会话与缓存依赖）
 
 ### 2. 初始化数据库
-创建数据库（如 `ry-vue`，字符集 `utf8mb4`），按顺序执行 SQL：
-1. `sql/ry_20261117.sql`（若依基础表）
-2. `sql/quartz.sql`（若依定时任务表）
-3. `sql/kechuang/01_schema.sql`（科创中枢业务表，原表结构未作任何修改）
-4. `sql/kechuang/02_ruoyi_menu.sql`（科创中枢侧边栏菜单）
+创建数据库（如 `ry-vue`，字符集 `utf8mb4`），**按顺序**执行下列 SQL（缺一步就会出现「账号能登录但侧边栏空白」）：
+
+```bash
+mysql -uroot -p ry-vue < sql/ry_20261117.sql          # 1. 若依基础表
+mysql -uroot -p ry-vue < sql/quartz.sql               # 2. 若依定时任务表
+mysql -uroot -p ry-vue < sql/kechuang/01_schema.sql   # 3. 科创业务表（原表结构未作任何修改）
+mysql -uroot -p ry-vue < sql/kechuang/02_ruoyi_menu.sql # 4. 科创侧边栏菜单
+mysql -uroot -p ry-vue < sql/kechuang/03_ruoyi_roles.sql # 5. 科创角色与菜单授权（**不可省略**）
+mysql -uroot -p ry-vue < sql/credit/01_schema.sql     # 6. 学分申报业务表
+mysql -uroot -p ry-vue < sql/credit/02_ruoyi_menu.sql # 7. 学分申报角色与菜单
+```
+
+> **第 5 步最容易被漏掉**：它创建 `kechuang_student(100)` / `kechuang_leader(101)` 两个角色，
+> 并把科创菜单按角色授权（`sys_role_menu`）。不执行时：成员能创建、能登录，但 `getRouters`
+> 返回空数组 → **侧边栏一个菜单都没有**。
+> 所有脚本都是幂等的，漏了随时可以补跑；补跑后**用户需重新登录**（权限缓存在登录态里）。
 
 修改 `ruoyi-admin/src/main/resources/application-druid.yml` 中的数据库连接信息以及 `application.yml` 中的 Redis 连接信息。
 
@@ -157,6 +168,15 @@ npm run dev
 | `ruoyi-kechuang` | `3000` ~ `3099` | `/kechuang/*` |
 | 下一模块（预留） | `3100` ~ `3199` | `/xxx/*` |
 | 以此类推 | 每模块预留 100 个 ID | `/yyy/*` |
+
+### 附：常见问题
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 新建的成员/负责人**能登录，但侧边栏空白**、`getRouters` 返回 `[]` | 未执行 `sql/kechuang/03_ruoyi_roles.sql`（缺角色与菜单授权） | 补跑该脚本，然后**重新登录**；后端日志会打印 `若依角色 [100] 不存在...` 明确提示 |
+| 学分申报菜单不显示 | 未执行 `sql/credit/02_ruoyi_menu.sql` | 补跑后重新登录 |
+| 成员创建后立刻用学号登录失败 | 初始密码由 `app.auth.initial-password` 决定（默认 `Kechuang@123`），未配置时创建会直接 503 | 配置该值或联系管理员重置密码 |
+| 改角色后菜单没变化 | 若依把权限缓存在登录态 | 退出重新登录 |
 
 ### 第 4 步：提交前自检
 ```bash
