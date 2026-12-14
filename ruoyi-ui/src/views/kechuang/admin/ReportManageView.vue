@@ -7,6 +7,7 @@ import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
 import { reportStatusMeta, scoreStatusMeta } from "@/components/kechuang/statusMeta";
 import { formatDateTime } from "@/utils/kechuang/datetime";
+import ReportDetailDrawer from "@/components/kechuang/report/ReportDetailDrawer.vue";
 const props = defineProps(["reportType"]);
 const router = useRouter();
 const directions = useDirectionsStore();

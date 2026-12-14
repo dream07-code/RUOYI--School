@@ -13,6 +13,7 @@ import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { difficultyMetaLabel, languageLabel, problemStatusMeta } from "@/components/kechuang/ojMeta";
 import { Delete, Edit, MagicStick, Plus, Search, Trophy, Upload, View } from "@element-plus/icons-vue";
+import AiProblemDialog from "./AiProblemDialog.vue";
 const router = useRouter();
 const auth = useAuthStore();
 const data = ref(null);

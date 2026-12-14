@@ -4,6 +4,14 @@ import { useRouter } from "vue-router";
 import { getAdminDashboard } from "@/api/kechuang/modules/dashboard";
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { DataAnalysis, Document, Memo, UserFilled } from "@element-plus/icons-vue";
+import AttentionList from "@/components/kechuang/dashboard/AttentionList.vue";
+import DashboardEmptyState from "@/components/kechuang/dashboard/DashboardEmptyState.vue";
+import DashboardErrorState from "@/components/kechuang/dashboard/DashboardErrorState.vue";
+import DashboardHeader from "@/components/kechuang/dashboard/DashboardHeader.vue";
+import DashboardOverviewStrip from "@/components/kechuang/dashboard/DashboardOverviewStrip.vue";
+import DashboardSection from "@/components/kechuang/dashboard/DashboardSection.vue";
+import DashboardSkeleton from "@/components/kechuang/dashboard/DashboardSkeleton.vue";
+import DashboardTrendChart from "@/components/kechuang/dashboard/DashboardTrendChart.vue";
 const router = useRouter();
 const range = ref("30d");
 const data = ref(null);
@@ -260,7 +268,7 @@ onMounted(load);
   height: 8px;
   overflow: hidden;
   border-radius: 4px;
-  background: #e8edf5;
+  background: var(--app-surface-soft);
 }
 
 .bar-track i {

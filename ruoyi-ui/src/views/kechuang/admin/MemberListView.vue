@@ -7,6 +7,7 @@ import { describeError, toApiError } from "@/api/kechuang/errors";
 import { useDirectionsStore } from "@/store/modules/kechuangDirections";
 import { useAuthStore } from "@/store/modules/kechuangAuth";
 const router = useRouter();
+const directions = useDirectionsStore();
 const auth = useAuthStore();
 // 后端 create 走 MemberScopePolicy.direction：负责人可在所辖方向建学生，管理员可建任意方向
 const canCreate = computed(() => auth.isAdmin || auth.isLeader);

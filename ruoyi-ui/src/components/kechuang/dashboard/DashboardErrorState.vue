@@ -30,9 +30,9 @@ const safeMessage = computed(() => props.message || "\u6570\u636E\u6682\u65F6\u6
   place-items: center;
   padding: 28px;
   text-align: center;
-  border: 1px solid #f1c8c8;
+  border: 1px solid var(--el-color-danger-light-5);
   border-radius: 8px;
-  background: #fff8f8;
+  background: var(--el-color-danger-light-9);
 }
 
 .dashboard-error > .el-icon {

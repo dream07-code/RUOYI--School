@@ -8,6 +8,7 @@ import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { quizAnswerPreview } from "@/components/kechuang/quizMeta";
 import { Edit, Plus, Upload } from "@element-plus/icons-vue";
+import QuizQuestionImportDialog from "@/components/kechuang/quiz/QuizQuestionImportDialog.vue";
 const router = useRouter();
 const auth = useAuthStore();
 // 与后端一致：学生只能读，写操作限学院管理员 / 方向负责人

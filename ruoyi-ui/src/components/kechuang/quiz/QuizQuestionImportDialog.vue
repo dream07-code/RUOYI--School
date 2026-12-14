@@ -99,7 +99,7 @@ async function runImport() {
       <el-table-column prop="line" label="行" width="60" />
       <el-table-column label="题型" width="80">
         <template #default="{ row }">
-          {{ row.payload ? QUIZ_TYPE_META[row.payload.type as keyof typeof QUIZ_TYPE_META].label : '—' }}
+          {{ row.payload ? QUIZ_TYPE_META[row.payload.type]?.label ?? '—' : '—' }}
         </template>
       </el-table-column>
       <el-table-column prop="payload.stem" label="题干" min-width="220" show-overflow-tooltip>

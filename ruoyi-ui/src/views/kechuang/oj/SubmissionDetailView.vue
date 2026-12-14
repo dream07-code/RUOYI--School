@@ -14,6 +14,8 @@ import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { languageLabel, memberNameLabel, reviewStatusMeta, scoreLabel, submissionStatusMeta, verdictMeta } from "@/components/kechuang/ojMeta";
 import { formatDateTime } from "@/utils/kechuang/datetime";
 import { DataAnalysis, EditPen, MagicStick } from "@element-plus/icons-vue";
+import CodeEditor from "@/components/kechuang/CodeEditor.vue";
+import SubmissionTutorDrawer from "@/components/kechuang/SubmissionTutorDrawer.vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();

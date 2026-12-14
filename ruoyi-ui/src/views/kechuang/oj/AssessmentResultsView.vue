@@ -16,6 +16,7 @@ import { describeError, toApiError } from "@/api/kechuang/errors";
 import { assessmentStatusMeta, resultStatusMeta, scoreLabel, scoreSourceMeta, verdictMeta } from "@/components/kechuang/ojMeta";
 import { formatDateTime } from "@/utils/kechuang/datetime";
 import { Download, EditPen, Tickets, View } from "@element-plus/icons-vue";
+import SubmissionCodeDialog from "@/components/kechuang/SubmissionCodeDialog.vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();

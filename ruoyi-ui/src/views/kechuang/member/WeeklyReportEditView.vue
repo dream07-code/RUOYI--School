@@ -11,6 +11,7 @@ import {
 import { describeError, toApiError } from "@/api/kechuang/errors";
 import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { isWeekStart, parseLinkLines } from "./weeklyReportForm";
+import ReportImageUploader from "@/components/kechuang/ReportImageUploader.vue";
 const route = useRoute();
 const router = useRouter();
 const reportId = computed(() => typeof route.params.reportId === "string" ? route.params.reportId : null);

@@ -71,7 +71,8 @@ defineProps(["items"]);
 }
 
 .overview-item--emphasis {
-  background: #f3f7ff;
+  /* 高亮卡：用主色的暗色档，避免写死浅色导致白底白字 */
+  background: var(--el-color-primary-light-9);
 }
 
 @media (max-width: 980px) {

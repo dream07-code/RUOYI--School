@@ -206,7 +206,7 @@ function pointLabel(point) {
   overflow: hidden;
   border: 1px solid var(--app-border);
   border-radius: 7px;
-  background: #fbfcfe;
+  background: var(--el-bg-color-overlay);
 }
 
 .trend-svg {

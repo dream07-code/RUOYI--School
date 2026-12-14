@@ -19,6 +19,7 @@ import { newIdempotencyKey } from "@/api/kechuang/idempotency";
 import { languageRuntime, starterCode, starterForProblem } from "./languageTemplates";
 import { languageLabel, verdictMeta } from "@/components/kechuang/ojMeta";
 import { CaretRight, RefreshLeft, Upload } from "@element-plus/icons-vue";
+import CodeEditor from "@/components/kechuang/CodeEditor.vue";
 const route = useRoute();
 const router = useRouter();
 const assessmentId = computed(

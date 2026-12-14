@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/modules/kechuangAuth";
 import { difficultyMetaLabel, languageLabel, verdictMeta } from "@/components/kechuang/ojMeta";
 import { formatDateTime } from "@/utils/kechuang/datetime";
 import { ArrowLeft, MagicStick, Refresh, RefreshLeft } from "@element-plus/icons-vue";
+import SubmissionTutorDrawer from "@/components/kechuang/SubmissionTutorDrawer.vue";
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();

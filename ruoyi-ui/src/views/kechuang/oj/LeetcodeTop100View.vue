@@ -7,6 +7,7 @@ import {
 } from "@/utils/kechuang/data/leetcodeTop100";
 import { difficultyMetaLabel } from "@/components/kechuang/ojMeta";
 import { ArrowLeft, MagicStick, Promotion } from "@element-plus/icons-vue";
+import AiProblemDialog from "./AiProblemDialog.vue";
 const router = useRouter();
 const keyword = ref("");
 const difficulty = ref("");
