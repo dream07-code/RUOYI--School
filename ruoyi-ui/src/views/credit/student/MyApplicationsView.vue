@@ -42,6 +42,7 @@ const stateFilter = ref(undefined)
 
 const summary = ref(null)
 const semester = ref(null)
+const noProfile = ref(false)
 
 const drawerOpen = ref(false)
 const detailId = ref(null)
@@ -68,10 +69,19 @@ function errText(e) {
   return e instanceof ApiError ? e.message : '操作失败，请稍后重试'
 }
 
+/** 非学生账号（如超管）误入本页：后端返回「未绑定学生档案」，改成页面提示而不是弹两次错误。 */
+function isNoProfile(e) {
+  return e instanceof ApiError && /未绑定学生档案/.test(e.message)
+}
+
 async function loadSummary() {
   try {
     summary.value = await applicationApi.mySummary()
   } catch (e) {
+    if (isNoProfile(e)) {
+      noProfile.value = true
+      return
+    }
     ElMessage.error(errText(e))
   }
 }
@@ -96,6 +106,12 @@ async function load() {
     rows.value = result.list
     total.value = result.total
   } catch (e) {
+    if (isNoProfile(e)) {
+      noProfile.value = true
+      rows.value = []
+      total.value = 0
+      return
+    }
     ElMessage.error(errText(e))
   } finally {
     loading.value = false
@@ -122,11 +138,12 @@ function onPageChange(next) {
 }
 
 function goCreate() {
-  router.push({ name: 'my-application-new' })
+  // 菜单生成的路由名由后端按 path 首字母大写拼出（My-applications），按名字跳转会找不到路由，统一用路径
+  router.push('/credit/my-applications/new')
 }
 
 function goEdit(row) {
-  router.push({ name: 'my-application-edit', params: { id: String(row.id) } })
+  router.push(`/credit/my-applications/${row.id}/edit`)
 }
 
 function openDetail(row) {
@@ -185,6 +202,16 @@ onMounted(refresh)
 
 <template>
   <div class="page-container">
+    <el-alert
+      v-if="noProfile"
+      class="notice"
+      type="info"
+      show-icon
+      :closable="false"
+      title="当前账号未绑定学生档案，无法进行申报"
+      description="本页仅供学生使用。请切换到学生账号登录，或在「学生与学分」中为该账号建立学生档案。"
+    />
+
     <!-- 顶部概览：申报窗口状态 + 学分战绩 -->
     <section class="hero" :class="{ 'hero--closed': !writable }">
       <div class="hero__main">
@@ -288,7 +315,13 @@ onMounted(refresh)
       <el-empty
         v-if="!loading && rows.length === 0"
         class="empty"
-        :description="keyword || stateFilter ? '没有符合条件的申报记录' : '还没有申报记录，去提交第一条吧'"
+        :description="
+          noProfile
+            ? '当前账号没有学生档案'
+            : keyword || stateFilter
+              ? '没有符合条件的申报记录'
+              : '还没有申报记录，去提交第一条吧'
+        "
       >
         <el-button v-if="writable && !keyword && !stateFilter" type="primary" :icon="Plus" @click="goCreate">
           新建申报

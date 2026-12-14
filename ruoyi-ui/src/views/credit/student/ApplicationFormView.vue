@@ -157,7 +157,7 @@ function isImage(url) {
 }
 
 function goBack() {
-  router.push({ name: 'my-applications' })
+  router.push('/credit/my-applications')
 }
 
 async function loadForEdit(id) {
@@ -165,7 +165,7 @@ async function loadForEdit(id) {
   const app = detail.application
   if (!app.editable) {
     ElMessage.warning('该申报当前不可修改')
-    await router.replace({ name: 'my-applications' })
+    await router.replace('/credit/my-applications')
     return
   }
   form.projectCategory = app.projectCategory
@@ -233,7 +233,7 @@ async function submit() {
       const updated = await applicationApi.updateApplication(applicationId.value, payload)
       ElMessage.success(updated.state === 'SUBMITTED' ? '修改已保存，正在重新进行 AI 审核' : '申报已更新')
     }
-    await router.push({ name: 'my-applications' })
+    await router.push('/credit/my-applications')
   } catch (e) {
     ElMessage.error(errText(e))
   } finally {
