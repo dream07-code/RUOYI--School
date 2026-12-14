@@ -30,15 +30,18 @@ public class UploadController extends BaseController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:upload:use')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:upload:use')")
     public AjaxResult upload(@RequestParam("file") MultipartFile file) throws IOException {
         try (InputStream content = file.getInputStream()) {
-            return success(storageProvider.upload(file.getOriginalFilename(), file.getSize(), content));
+            // 注意：BaseController 同时有 success(String) 与 success(Object)。
+            // 直接传 String 会命中 success(String msg)，URL 落到 msg 而不是 data —— 前端按 data 取会拿不到。
+            Object url = storageProvider.upload(file.getOriginalFilename(), file.getSize(), content);
+            return success(url);
         }
     }
 
     @PostMapping("/presign")
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:upload:use')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:upload:use')")
     public AjaxResult presign(@Valid @RequestBody UploadPresignRequest request) {
         UploadTicket ticket = storageProvider.presign(request.getFilename(), request.getSize());
         return success(new UploadTicketVO(ticket.uploadUrl(), ticket.method(), ticket.headers(),

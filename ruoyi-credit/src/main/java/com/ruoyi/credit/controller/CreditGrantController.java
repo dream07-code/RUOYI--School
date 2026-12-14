@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController("creditCreditGrantController")
 @RequestMapping("/credit/credit-grants")
-@PreAuthorize("@ss.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:grant:list')")
+@PreAuthorize("@creditGuard.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:grant:list')")
 public class CreditGrantController extends BaseController {
 
     private final CreditGrantService service;

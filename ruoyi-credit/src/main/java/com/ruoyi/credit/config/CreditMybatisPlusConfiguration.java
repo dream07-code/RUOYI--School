@@ -19,6 +19,11 @@ import org.springframework.context.annotation.Configuration;
  * {@code com.ruoyi.credit.dao}（**不放 {@code mapper} 包**），并在这里用
  * {@code sqlSessionFactoryRef} 显式绑定独立的 {@code creditSqlSessionFactory}。
  *
+ * <p>注意：**不要**开启 {@code setArgNameBasedConstructorAutoMapping(true)}。
+ * 模块大量使用 record 作为查询投影，参数名（如 {@code group}）与列名（{@code rule_group}）
+ * 并不一致，按名映射会抛「Constructor auto-mapping ... were not found」；
+ * 上游依赖默认的**按位置**映射，这里保持一致。
+ *
  * <p>不修改若依任何源码；若依主工厂的 {@code primary} 标记由
  * {@code KechuangSqlSessionFactoryPrimaryConfiguration} 负责，两者互不影响。
  */
@@ -40,7 +45,6 @@ public class CreditMybatisPlusConfiguration {
         configuration.setMapUnderscoreToCamelCase(true);
         configuration.setCallSettersOnNulls(true);
         configuration.setLocalCacheScope(LocalCacheScope.STATEMENT);
-        configuration.setArgNameBasedConstructorAutoMapping(true);
         factory.setConfiguration(configuration);
 
         return factory.getObject();

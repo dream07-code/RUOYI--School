@@ -40,14 +40,14 @@ public class ApplicationController extends BaseController {
     }
 
     @GetMapping("/my")
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:list')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:list')")
     public TableDataInfo my(ApplicationQuery query) {
         PageResult<ApplicationVO> page = applicationService.myPage(query);
         return PageTables.of(page.getList(), page.getTotal(), page.getPage(), page.getSize());
     }
 
     @GetMapping("/my/summary")
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:list')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:list')")
     public AjaxResult mySummary() {
         return success(applicationService.mySummary());
     }
@@ -63,28 +63,28 @@ public class ApplicationController extends BaseController {
     }
 
     @PostMapping
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:add')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:add')")
     @Log(title = "学分申报", businessType = BusinessType.INSERT)
     public AjaxResult create(@Valid @RequestBody ApplicationRequest request) {
         return success(applicationService.create(request));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:edit')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:edit')")
     @Log(title = "学分申报", businessType = BusinessType.UPDATE)
     public AjaxResult update(@PathVariable Long id, @Valid @RequestBody ApplicationRequest request) {
         return success(applicationService.update(id, request));
     }
 
     @PostMapping("/{id}/resubmit")
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:edit')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:edit')")
     @Log(title = "重新提交申报", businessType = BusinessType.UPDATE)
     public AjaxResult resubmit(@PathVariable Long id, @Valid @RequestBody ResubmitRequest request) {
         return success(applicationService.resubmit(id, request));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("@ss.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:remove')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT') and @ss.hasPermi('credit:application:remove')")
     @Log(title = "撤销学分申报", businessType = BusinessType.DELETE)
     public AjaxResult delete(@PathVariable Long id) {
         applicationService.delete(id);

@@ -29,28 +29,28 @@ public class ExportController {
     }
 
     @GetMapping("/college")
-    @PreAuthorize("@ss.hasExactRole('COLLEGE_ADMIN') and @ss.hasPermi('credit:export:college')")
+    @PreAuthorize("@creditGuard.hasExactRole('COLLEGE_ADMIN') and @ss.hasPermi('credit:export:college')")
     @Log(title = "学院导出", businessType = BusinessType.EXPORT, isSaveResponseData = false)
     public ResponseEntity<byte[]> college(@RequestParam(required = false) Long semesterId) {
         return file(exportService.collegeExport(semesterId));
     }
 
     @GetMapping("/affairs")
-    @PreAuthorize("@ss.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:export:affairs')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:export:affairs')")
     @Log(title = "全校导出", businessType = BusinessType.EXPORT, isSaveResponseData = false)
     public ResponseEntity<byte[]> affairs(@RequestParam(required = false) Long semesterId) {
         return file(exportService.affairsExport(semesterId));
     }
 
     @GetMapping("/affairs/summary")
-    @PreAuthorize("@ss.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:export:affairs')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:export:affairs')")
     @Log(title = "全校汇总导出", businessType = BusinessType.EXPORT, isSaveResponseData = false)
     public ResponseEntity<byte[]> affairsSummary(@RequestParam(required = false) Long semesterId) {
         return file(exportService.affairsSummary(semesterId));
     }
 
     @GetMapping("/affairs/academic-summary")
-    @PreAuthorize("@ss.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:export:affairs')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:export:affairs')")
     @Log(title = "学年汇总导出", businessType = BusinessType.EXPORT, isSaveResponseData = false)
     public ResponseEntity<byte[]> affairsAcademicSummary(@RequestParam(required = false) Long semesterId) {
         return file(exportService.affairsAcademicSummary(semesterId));

@@ -59,7 +59,7 @@ public class SemesterController extends BaseController {
     }
 
     @PatchMapping("/{id}/reopen")
-    @PreAuthorize("@ss.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:semester:edit')")
+    @PreAuthorize("@creditGuard.hasExactRole('STUDENT_AFFAIRS_ADMIN') and @ss.hasPermi('credit:semester:edit')")
     @Log(title = "重新开启学期", businessType = BusinessType.UPDATE)
     public AjaxResult reopen(@PathVariable Long id,
                              @RequestBody(required = false) SemesterReopenRequest request) {
