@@ -77,7 +77,7 @@ mysql -uroot -p ry-vue < sql/kechuang/01_schema.sql   # 3. 科创业务表（原
 mysql -uroot -p ry-vue < sql/kechuang/02_ruoyi_menu.sql # 4. 科创侧边栏菜单
 mysql -uroot -p ry-vue < sql/kechuang/03_ruoyi_roles.sql # 5. 科创角色与菜单授权（**不可省略**）
 mysql -uroot -p ry-vue < sql/credit/01_schema.sql     # 6. 学分申报业务表
-mysql -uroot -p ry-vue < sql/credit/02_ruoyi_menu.sql # 7. 学分申报角色与菜单
+mysql -uroot -p ry-vue < sql/credit/02_ruoyi_menu.sql # 7. 学分申报角色、菜单与超管业务身份
 ```
 
 > **第 5 步最容易被漏掉**：它创建 `kechuang_student(100)` / `kechuang_leader(101)` 两个角色，
@@ -175,6 +175,7 @@ npm run dev
 | --- | --- | --- |
 | 新建的成员/负责人**能登录，但侧边栏空白**、`getRouters` 返回 `[]` | 未执行 `sql/kechuang/03_ruoyi_roles.sql`（缺角色与菜单授权） | 补跑该脚本，然后**重新登录**；后端日志会打印 `若依角色 [100] 不存在...` 明确提示 |
 | 学分申报菜单不显示 | 未执行 `sql/credit/02_ruoyi_menu.sql` | 补跑后重新登录 |
+| 打开学分申报提示 `40301 尚未开通学分申报身份` | 同上脚本第 4 段（超管业务身份）未执行 | 补跑该脚本，无需重登 |
 | 成员创建后立刻用学号登录失败 | 初始密码由 `app.auth.initial-password` 决定（默认 `Kechuang@123`），未配置时创建会直接 503 | 配置该值或联系管理员重置密码 |
 | 改角色后菜单没变化 | 若依把权限缓存在登录态 | 退出重新登录 |
 
@@ -304,15 +305,13 @@ java -jar ruoyi-admin/target/ruoyi-admin.jar
 cd ruoyi-ui && npm install && npm run dev
 ```
 
-学分模块首次使用前，需要让当前账号在学分库有业务身份。若依超管 `admin` 可直接执行：
+学分模块的业务身份（自有 `user` 表，与若依 `sys_user` 为 1:1，`id = user_id`）**全部由脚本自动建立**，无需手工 SQL：
 
-```sql
-INSERT INTO `user` (id, account, password_hash, name, role, status, must_change_password)
-SELECT user_id, user_name, password, nick_name, 'SYSTEM_ADMIN', 'ACTIVE', 0
-FROM sys_user WHERE user_name = 'admin';
-```
+- 若依超管 `admin` → `SYSTEM_ADMIN`：由 `sql/credit/02_ruoyi_menu.sql` 第 4 段按 `role_key='admin'` 自动写入（幂等）
+- 学生 / 班主任 / 学院管理员 / 学工处管理员：由模块内的账号同步在创建账号时自动写入 `user` + `sys_user` + `sys_user_role`
 
-其余角色（学生/班主任/学院管理员/学工处管理员）由模块内的账号同步逻辑在导入/创建时自动写入 `sys_user` + `sys_user_role`。
+> 若遗漏 `sql/credit/02_ruoyi_menu.sql`，`admin` 打开「学分申报」会得到
+> `40301 当前账号尚未开通学分申报身份`；补跑该脚本即可，无需重登。
 
 ### 6.4 已知限制
 

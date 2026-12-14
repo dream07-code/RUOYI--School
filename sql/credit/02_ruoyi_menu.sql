@@ -93,3 +93,17 @@ INSERT INTO sys_role_menu (role_id, menu_id) VALUES
 -- 若依超管（role 1）：全量可见，便于运维排查
  (1, 3100), (1, 3101), (1, 3102), (1, 3103), (1, 3104), (1, 3105), (1, 3106),
  (1, 3107), (1, 3108), (1, 3109), (1, 3110), (1, 3111), (1, 3112);
+
+-- 4. 若依超管的学分业务身份 ---------------------------------------------------
+-- 学分模块用自有 `user` 表判定业务角色（RoleEnum），与若依 sys_user 是 1:1（id = user_id）。
+-- 缺这条时：admin 能登录若依、能看到菜单，但 GET /credit/me 返回 40301「尚未开通学分申报身份」，
+-- 页面取不到角色与档案。这一步之前是手工 SQL，现收进初始化脚本，保证「跑完脚本即可用」。
+-- 其余角色（学生/班主任/学院/学工处）由模块的账号同步在创建账号时自动写入，无需脚本。
+INSERT INTO `user` (id, account, password_hash, name, role, status, must_change_password)
+SELECT u.user_id, u.user_name, u.password, u.nick_name, 'SYSTEM_ADMIN', 'ACTIVE', 0
+FROM sys_user u
+JOIN sys_user_role ur ON ur.user_id = u.user_id
+JOIN sys_role r ON r.role_id = ur.role_id
+WHERE r.role_key = 'admin'
+  AND u.del_flag = '0'
+  AND NOT EXISTS (SELECT 1 FROM `user` x WHERE x.id = u.user_id);
