@@ -28,6 +28,13 @@
             <artifactId>ruoyi-system</artifactId>
         </dependency>
 
+        <!-- 学分申报模块：「添加学生」时同步补开学分身份（user/角色/学生档案）。
+             单向依赖（credit 不依赖 kechuang），本仓库两模块始终同仓同部署。 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-credit</artifactId>
+        </dependency>
+
         <!-- SpringDoc OpenAPI 注解 -->
         <dependency>
             <groupId>org.springdoc</groupId>

@@ -1,6 +1,7 @@
 package com.ruoyi.kechuang.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.ruoyi.credit.service.AccountService;
 import com.ruoyi.kechuang.common.api.ApiResponse;
 import com.ruoyi.kechuang.common.api.ErrorCode;
 import com.ruoyi.kechuang.common.api.PageResult;
@@ -56,6 +57,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -63,6 +66,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class MemberServiceImpl implements MemberService {
+
+    private static final Logger log = LoggerFactory.getLogger(MemberServiceImpl.class);
 
     private static final Set<String> MEMBERSHIP_STATUSES = Set.of("ACTIVE", "REMOVED");
     private static final String MANUAL_RESTORE_RULE_VERSION = "MANUAL_MEMBER_RESTORE_V1";
@@ -86,6 +91,7 @@ public class MemberServiceImpl implements MemberService {
     private final TransactionTemplate tx;
     private final Clock clock;
     private final String initialPassword;
+    private final AccountService creditAccountService;
 
     public MemberServiceImpl(
             MemberMapper members,
@@ -106,6 +112,7 @@ public class MemberServiceImpl implements MemberService {
             ReportScoringTaskMapper scoringTasks,
             PlatformTransactionManager manager,
             Clock clock,
+            AccountService creditAccountService,
             @Value("${app.auth.initial-password:}") String initialPassword) {
         this.members = members;
         this.appUsers = appUsers;
@@ -125,6 +132,7 @@ public class MemberServiceImpl implements MemberService {
         this.scoringTasks = scoringTasks;
         this.tx = new TransactionTemplate(manager);
         this.clock = clock;
+        this.creditAccountService = creditAccountService;
         this.initialPassword = initialPassword;
     }
 
@@ -212,7 +220,9 @@ public class MemberServiceImpl implements MemberService {
             user.setCreatedAt(now);
             user.setUpdatedAt(now);
             appUsers.insert(user);
-            ensureRuoyiUser(account, request.name(), encodedPassword);
+            Long sysUserId = ensureRuoyiUser(account, request.name(), encodedPassword);
+            provisionCreditIdentity(sysUserId, account, request.name(), encodedPassword,
+                    request.className(), request.major());
             access.audit(actor, "MEMBER_CREATED", member.getId(), "Created member");
             return new IdempotentResponse<>(201, ApiResponse.success(toVO(access.row(member.getId()))));
         });
@@ -473,13 +483,13 @@ public class MemberServiceImpl implements MemberService {
     }
 
     /** 同步确保若依 sys_user 中存在同登录名账号，方便新增成员直接用学号登录若依。 */
-    private void ensureRuoyiUser(String account, String displayName, String encodedPassword) {
+    private Long ensureRuoyiUser(String account, String displayName, String encodedPassword) {
         SysUser existing = sysUserService.selectUserByUserName(account);
         if (existing != null) {
             // 账号可能先由若依「用户管理」建过：此时不重复建号，但必须补绑科创角色，
             // 否则登录后侧边栏空白（早期直接在用户管理建号的同学就踩过这个坑）。
             roleBinding.bindStudent(account);
-            return;
+            return existing.getUserId();
         }
         SysUser sysUser = new SysUser();
         sysUser.setUserName(account);
@@ -490,6 +500,29 @@ public class MemberServiceImpl implements MemberService {
         sysUserService.insertUser(sysUser);
         // 绑定若依「科创学生」角色：否则登录后 getRouters 为空、侧边栏看不到科创菜单
         roleBinding.bindStudent(account);
+        SysUser created = sysUserService.selectUserByUserName(account);
+        return created != null ? created.getUserId() : null;
+    }
+
+    /**
+     * 科创建号后同步补开学分身份，让学生也能看到「学分申报（学分认证）」。
+     *
+     * <p>此前两条建档链路互不相通：科创「添加学生」只建 member/app_user + kechuang_student，
+     * 学分侧没有 user/student 档案也没有 STUDENT 角色，学生登录后看不到学分申报菜单。
+     *
+     * <p>补开失败只告警不阻断科创建档（两模块身份互为兜底，不应互相拖垮）。
+     */
+    private void provisionCreditIdentity(Long sysUserId, String account, String displayName,
+                                         String encodedPassword, String className, String major) {
+        try {
+            AccountService.ProvisionResult result = creditAccountService.provisionStudentFromExternal(
+                    sysUserId, account, displayName, encodedPassword, className, major);
+            if (result.message() != null) {
+                log.warn("科创建号补开学分身份未完整（account={}）：{}", account, result.message());
+            }
+        } catch (Exception ex) {
+            log.warn("科创建号补开学分身份失败（account={}）：{}", account, ex.getMessage(), ex);
+        }
     }
 
     /** 重置成员密码时，如若依侧存在同登录名账号则同步更新其密码。 */
