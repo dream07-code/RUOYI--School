@@ -29,7 +29,10 @@ app:
     upload-token-ttl-seconds: 600
 
   ai:
-    provider: ${CREDIT_AI_PROVIDER:local}
+    # 两模块共用 app.ai.provider：科创（ruoyi-kechuang）按 AI_PROVIDER 选大模型/出题，
+    # 本模块按同一取值选 LLM/OCR 实现档（local/none/tencent）。
+    # 级联默认：CREDIT_AI_PROVIDER > AI_PROVIDER > local，避免两份 yml 抢同一个键时互相覆盖。
+    provider: ${CREDIT_AI_PROVIDER:${AI_PROVIDER:local}}
 
 # Spring AI 的 OpenAI 自动配置在没有密钥时会直接启动失败；上游在 application.yml 里排除。
 # 本仓库不改若依主配置，改在模块配置里排除（逗号分隔可绑定为 List<String>）。

@@ -4,7 +4,7 @@ import com.ruoyi.credit.ai.AiModels.JudgeInput;
 import com.ruoyi.credit.ai.AiModels.JudgeOutcome;
 import com.ruoyi.credit.ai.AiModels.StructuredFields;
 import com.ruoyi.credit.domain.enums.AiOverallEnum;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
@@ -22,9 +22,13 @@ import java.util.Set;
  * 可断言，且不伪造任何 OCR 产物。
  *
  * <p>降级事实完整写进 dimensions 与 {@code degraded} 标记，便于区分「真 AI 判定」与「启发式判定」。
+ *
+ * <p>{@code openai-compatible} 是科创（ruoyi-kechuang）侧的取值，两模块共用 {@code app.ai.provider}
+ * 这一个键。科创接了大模型时，本模块的 AI 审核仍走本地规则（接大模型需 {@code tencent} 档
+ * 及腾讯云 OCR 凭据，见 {@code OpenAiConfig}），故该取值下同样落到本实现。
  */
 @Component
-@ConditionalOnProperty(prefix = "app.ai", name = "provider", havingValue = "local", matchIfMissing = true)
+@ConditionalOnExpression("'${app.ai.provider:local}' == 'local' or '${app.ai.provider:local}' == 'openai-compatible'")
 public class LocalLlmClient implements LlmClient {
 
     static final String STRUCTURE_NOTE = "开发环境未接入大模型（app.ai.provider=local），无法从材料文本中抽取字段";
