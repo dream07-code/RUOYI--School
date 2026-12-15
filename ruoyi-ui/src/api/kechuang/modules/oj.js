@@ -2,6 +2,7 @@ import { API_PREFIX, get, patch, post, postWithoutIdempotency } from "../client"
 const ASSESSMENTS = `${API_PREFIX}/assessments`;
 const PROBLEMS = `${API_PREFIX}/assessment-problems`;
 const SUBMISSIONS = `${API_PREFIX}/assessment-submissions`;
+const PRACTICE_ATTEMPTS = `${API_PREFIX}/practice-attempts`;
 const AI_GENERATE_PROBLEM = `${API_PREFIX}/ai-generate-problem`;
 const MISTAKE_BOOK = `${API_PREFIX}/mistake-book`;
 const AI_GENERATE_TIMEOUT_MS = 18e4;
@@ -109,6 +110,19 @@ async function getSubmissionCode(submissionId) {
 async function getSubmissionReport(submissionId) {
   return get(`${SUBMISSIONS}/${submissionId}/report`, { timeout: 6e4 });
 }
+/**
+ * 题库练习的 AI 批改报告。
+ *
+ * 与提交报告同构（`source=PRACTICE`）：判题结论、失败用例快照与代码来自本人练习记录，
+ * 推荐下一题在本人可见的公开题里挑；只读聚合，不写成绩。别人的练习记录后端返回 404。
+ */
+async function getPracticeReport(attemptId) {
+  return get(`${PRACTICE_ATTEMPTS}/${attemptId}/report`, { timeout: 6e4 });
+}
+/** 单次练习记录详情（仅本人）：批改报告「重做本题」按练习记录 id 回填当时的语言与代码。 */
+async function getPracticeAttempt(attemptId) {
+  return get(`${PRACTICE_ATTEMPTS}/${attemptId}`);
+}
 async function askSubmissionTutor(submissionId, payload) {
   return postWithoutIdempotency(
     `${SUBMISSIONS}/${submissionId}/tutor`,
@@ -149,6 +163,8 @@ export {
   getAssessmentSubmissionCode,
   getMistakeCause,
   getMistakeLastCode,
+  getPracticeAttempt,
+  getPracticeReport,
   getPracticeTestCases,
   getSubmissionCode,
   getSubmissionReport,

@@ -194,6 +194,13 @@ export const kechuangRoutes = [
         meta: { title: 'AI 批改报告', activeMenu: '/kechuang/oj/submissions' },
       },
       {
+        // 题库练习的批改报告：仅学生本人，别人的练习记录后端返回 404（与不存在一致）。
+        path: 'oj/practice-attempts/:attemptId/report',
+        name: 'oj-practice-report',
+        component: () => import('@/views/kechuang/oj/SubmissionReportView.vue'),
+        meta: { title: 'AI 批改报告', activeMenu: '/kechuang/oj/problems' },
+      },
+      {
         path: 'oj/quiz-bank',
         name: 'oj-quiz-bank',
         component: () => import('@/views/kechuang/oj/QuizQuestionListView.vue'),

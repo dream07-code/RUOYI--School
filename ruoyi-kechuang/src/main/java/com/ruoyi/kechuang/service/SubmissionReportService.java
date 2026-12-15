@@ -12,4 +12,7 @@ import java.util.Map;
 public interface SubmissionReportService {
 
     Map<String, Object> report(long submissionId, SessionPrincipal actor);
+
+    /** 题库练习的 AI 批改报告；仅本人可看，别人的练习记录与不存在同样 404。 */
+    Map<String, Object> practiceReport(long attemptId, SessionPrincipal actor);
 }

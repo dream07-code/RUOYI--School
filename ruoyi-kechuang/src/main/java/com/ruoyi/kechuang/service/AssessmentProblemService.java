@@ -9,6 +9,7 @@ import com.ruoyi.kechuang.security.IdempotentResponse;
 import com.ruoyi.kechuang.security.SessionPrincipal;
 import com.ruoyi.kechuang.vo.AssessmentProblemDetailVO;
 import com.ruoyi.kechuang.vo.JudgeRunVO;
+import com.ruoyi.kechuang.vo.PracticeAttemptDetailVO;
 import com.ruoyi.kechuang.vo.ProblemImportResultVO;
 import com.ruoyi.kechuang.vo.ProblemPracticeTestCaseSetVO;
 import com.ruoyi.kechuang.vo.ProblemTestCaseSetVO;
@@ -59,6 +60,9 @@ public interface AssessmentProblemService {
     ProblemPracticeTestCaseSetVO practiceTestCases(long id, SessionPrincipal actor);
 
     JudgeRunVO practiceRun(long id, ProblemRunRequest request, SessionPrincipal actor);
+
+    /** 单次练习记录详情（仅本人），给「批改报告 → 重做本题」回填代码用。 */
+    PracticeAttemptDetailVO practiceAttempt(long attemptId, SessionPrincipal actor);
 
     JudgeRunVO trialRun(long id, ProblemRunRequest request, SessionPrincipal actor);
 
